@@ -166,6 +166,7 @@ private:
         for (const QString& tag : tags) {
             tg.indexXattrText(tag, QByteArray("TA"));
         }
+        tg.indexText(u"Tagged File"_s);
         tg.indexFileNameText(fileName);
         doc.setId(id);
         doc.setParentId(m_parentId);
@@ -505,6 +506,7 @@ void QueryTest::testSearchstringParser_data()
     addRow(QStringLiteral("\"quick brown\" content=\"the dog\""), {});
     addRow(QStringLiteral("\"quick brown\" content=\"'the dog'\""), {});
     addRow(QStringLiteral("\"quick brown\" content:\"the dog\""), {});
+    addRow(QStringLiteral("\"quick brown\" content:\"the crazy dog\""), {u"file1.txt"_s});
     addRow(QStringLiteral("\"quick brown\" content:\"'the dog'\""), {});
     addRow(QStringLiteral("\"quick brown\" \"the crazy dog\""), { QStringLiteral("file1.txt") });
     addRow(QStringLiteral("content=for OR filename:eas"), { QStringLiteral("file3"), QStringLiteral("file8_easy") });
@@ -546,6 +548,9 @@ void QueryTest::testSearchstringParser_data()
     addRow(u"mtime>1960-01-03 tag:f1"_s, {u"tagFile1"_s});
     addRow(u"mimetype=text tag:f1"_s,    {u"tagFile1"_s});
     addRow(u"mimetype=plain tag:f1"_s,   {u"tagFile1"_s});
+    addRow(u"\"tagged file\""_s,         {u"tagFile1"_s, u"tagFile2"_s});
+    addRow(u"\"tagged file\" tag:f1"_s,  {u"tagFile1"_s});
+    addRow(u"\"tagged file\" tag:f2"_s,  {u"tagFile2"_s});
     addRow(u"mimetype:pla tag:f1"_s,     {u"tagFile1"_s});
     addRow(u"mimetype:text/plain"_s,     {u"tagFile1"_s, u"tagFile2"_s});
     addRow(u"mimetype:plain/text"_s,     {});
