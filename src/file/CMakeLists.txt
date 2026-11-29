@@ -83,6 +83,7 @@ if (BUILD_INDEXER_SERVICE)
 
     target_link_libraries(baloo_file
         baloofilecommon
+        KF6::CoreAddons
         KF6::Crash
     )
 

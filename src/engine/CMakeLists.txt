@@ -50,7 +50,6 @@ qt_extract_metatypes(KF6BalooEngine)
 target_link_libraries(KF6BalooEngine
     PUBLIC
     Qt6::Core
-    KF6::CoreAddons
     ${LMDB_LIBRARIES}
     PRIVATE
     KF6BalooCodecs

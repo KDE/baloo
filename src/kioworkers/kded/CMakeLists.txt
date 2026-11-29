@@ -5,7 +5,6 @@ set (KDED_BALOOSEARCH_SRCS
 add_library(baloosearchmodule MODULE ${KDED_BALOOSEARCH_SRCS})
 
 target_link_libraries(baloosearchmodule
-    KF6::CoreAddons
     KF6::DBusAddons
     KF6::KIOCore
 )

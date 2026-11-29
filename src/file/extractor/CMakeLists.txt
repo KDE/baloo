@@ -31,6 +31,7 @@ target_link_libraries(baloo_file_extractor
   KF6::FileMetaData
   KF6::I18n
   KF6::ConfigCore
+  KF6::CoreAddons
   KF6::Solid
   KF6::BalooEngine
   KF6::Crash
