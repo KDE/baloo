@@ -100,7 +100,7 @@ QVector<QByteArray> WriteTransaction::addTerms(quint64 id, const QMap<QByteArray
         Operation op;
         op.type = AddId;
         op.data.docId = id;
-        op.data.positions = it.value().positions;
+        op.data.positions = it.value();
 
         m_pendingOperations[term].append(op);
     }

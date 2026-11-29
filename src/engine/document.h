@@ -69,12 +69,12 @@ private:
     quint64 m_id = 0;
     quint64 m_parentId = 0;
 
-    struct TermData {
-        QVector<uint> positions;
-    };
-    QMap<QByteArray, TermData> m_terms;
-    QMap<QByteArray, TermData> m_xattrTerms;
-    QMap<QByteArray, TermData> m_fileNameTerms;
+    using TermData = QVector<uint>;
+    using PositionInfoMap = QMap<QByteArray, TermData>;
+
+    PositionInfoMap m_terms;
+    PositionInfoMap m_xattrTerms;
+    PositionInfoMap m_fileNameTerms;
 
     QByteArray m_url;
     bool m_contentIndexing = false;

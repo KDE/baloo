@@ -26,14 +26,14 @@ void Document::addPositionTerm(const QByteArray& term, int position)
 {
     Q_ASSERT(!term.isEmpty());
     TermData& td = m_terms[term];
-    td.positions.append(position);
+    td.append(position);
 }
 
 void Document::addXattrPositionTerm(const QByteArray& term, int position)
 {
     Q_ASSERT(!term.isEmpty());
     TermData& td = m_xattrTerms[term];
-    td.positions.append(position);
+    td.append(position);
 }
 
 void Document::addXattrTerm(const QByteArray& term)

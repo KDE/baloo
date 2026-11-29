@@ -206,13 +206,13 @@ void TermGeneratorTest::testWordPositions()
     expectedWords << QByteArray("hello") << QByteArray("hi") << QByteArray("how");
     QCOMPARE(words, expectedWords);
 
-    QVector<uint> posInfo1 = doc.m_terms.value("hello").positions;
+    QVector<uint> posInfo1 = doc.m_terms.value("hello");
     QCOMPARE(posInfo1, QVector<uint>() << 1);
 
-    QVector<uint> posInfo2 = doc.m_terms.value("hi").positions;
+    QVector<uint> posInfo2 = doc.m_terms.value("hi");
     QCOMPARE(posInfo2, QVector<uint>() << 2 << 4);
 
-    QVector<uint> posInfo3 = doc.m_terms.value("how").positions;
+    QVector<uint> posInfo3 = doc.m_terms.value("how");
     QCOMPARE(posInfo3, QVector<uint>() << 3);
 }
 
@@ -231,10 +231,10 @@ void TermGeneratorTest::testWordPositionsCJK()
     expectedWords << QByteArray("你好你好") << QByteArray("我认识你");
     QCOMPARE(words, expectedWords);
 
-    QVector<uint> posInfo1 = doc.m_terms.value("你好你好").positions;
+    QVector<uint> posInfo1 = doc.m_terms.value("你好你好");
     QCOMPARE(posInfo1, QVector<uint>() << 1);
 
-    QVector<uint> posInfo2 = doc.m_terms.value("我认识你").positions;
+    QVector<uint> posInfo2 = doc.m_terms.value("我认识你");
     QCOMPARE(posInfo2, QVector<uint>() << 2);
 }
 
