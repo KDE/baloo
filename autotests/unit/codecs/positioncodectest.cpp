@@ -5,12 +5,12 @@
     SPDX-License-Identifier: LGPL-2.1-only OR LGPL-3.0-only OR LicenseRef-KDE-Accepted-LGPL
 */
 
-#include <QCryptographicHash>
 #include <QTest>
 #include "positioncodec.h"
 #include "positioninfo.h"
 
 using namespace Baloo;
+using namespace Qt::StringLiterals;
 
 class PositionCodecTest : public QObject
 {
@@ -18,89 +18,89 @@ Q_OBJECT
 public:
     PositionCodecTest() = default;
     ~PositionCodecTest() = default;
+
 private Q_SLOTS:
-    void initTestCase();
-    void checkEncodeOutput();
-    void checkEncodeOutput2();
-    void checkEncodeOutput3();
-private:
-    QVector<PositionInfo> m_data;
-    QVector<PositionInfo> m_data2;
-    QVector<PositionInfo> m_data3;
+    void checkEncode();
+    void checkEncode_data();
+    void checkEncodeDecode();
+    void checkEncodeDecode_data();
 };
 
 QTEST_MAIN ( PositionCodecTest )
 
-void PositionCodecTest::initTestCase()
+namespace
 {
-    m_data.clear();
-    m_data.reserve(100);
-    for(int i = 0; i < 100; ++i)
-    {
-        PositionInfo info;
-        info.docId = (i + 1) * 4711;
-        info.positions.reserve(3000);
-        for (int j = 0; j < 3000; j++) {
-            info.positions.append((j + 1) * (i * 2));
+QVector<PositionInfo> createData(qsizetype elementCount, qsizetype positionsCount, qsizetype positionStep)
+{
+    QVector<PositionInfo> positions;
+    positions.reserve(elementCount);
+    for (int i = 0; i < elementCount; ++i) {
+        quint64 docId = (i + 1) * 4711;
+        PositionInfo info(docId);
+        info.positions.reserve(positionsCount);
+        for (int j = 0; j < positionsCount; j++) {
+            info.positions.append((j + 1) * positionStep);
         }
-        m_data.append(info);
+        positions.append(info);
     }
+    return positions;
+}
+} // namespace <anonymous>
 
-    m_data2.clear();
-    m_data2.reserve(5000);
-    for (int i = 0; i < 5000; i++) {
-        PositionInfo info;
-        info.docId = i;
-        info.positions = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10};
+void PositionCodecTest::checkEncode_data()
+{
+    QTest::addColumn<QVector<PositionInfo>>("positions");
+    QTest::addColumn<QByteArray>("data");
 
-        m_data2.append(info);
-    }
-
-    m_data3.clear();
-    m_data3.reserve(200);
-    for (int i = 0; i < 200; i++) {
-        PositionInfo info;
-        info.docId = i;
-        info.positions.reserve(30000); // > 2^14 -> 3 byte VarInt32
-        for (int j = 0; j < 30000; j++) {
-            info.positions.append((j + 1) * 200); // increment 200 -> 2 byte DiffVarInt32
-        }
-
-        m_data3.append(info);
-    }
+    auto addRow = [](const char name[], const QVector<PositionInfo> &positions, const QByteArray &data) {
+        QTest::newRow(name) << positions << data;
+    };
+    addRow("empty", {}, "");
+    addRow("1x1", {{0x1, {7}}}, "\x01\x00\x00\x00\x00\x00\x00\x00\x01\x07"_ba);
+    addRow("2x1",
+           {{0x1, {3}}, {0x2, {4}}},
+           "\x01\x00\x00\x00\x00\x00\x00\x00\x01\x03"
+           "\x02\x00\x00\x00\x00\x00\x00\x00\x01\x04"_ba);
+    addRow("1x2", {{0x2345, {3, 8}}}, "\x45\x23\x00\x00\x00\x00\x00\x00\x02\x03\x05"_ba);
+    addRow("1x3",
+           {{0x12345, {3, 0x105, 0x8409}}},
+           "\x45\x23\x01\x00\x00\x00\x00\x00"
+           "\x03\x03\x82\x02\x84\x86\x02"_ba);
 }
 
-void PositionCodecTest::checkEncodeOutput()
+void PositionCodecTest::checkEncode()
 {
-    const QByteArray ba = PositionCodec::encode(m_data);
-    QCOMPARE(ba.size(), 409000);
-    const QByteArray md5 = QCryptographicHash::hash(ba, QCryptographicHash::Md5).toHex();
-    QCOMPARE(md5, QByteArray("ae49eb3279bdda36ef91d29ce3c94c2c"));
-    // and now decode the whole stuff
-    QVector<PositionInfo> decodedData = PositionCodec::decode(ba);
-    QCOMPARE(m_data, decodedData);
+    QFETCH(QVector<PositionInfo>, positions);
+    QFETCH(QByteArray, data);
+
+    const QByteArray ba = PositionCodec::encode(positions);
+
+    QCOMPARE(ba, data);
 }
 
-void PositionCodecTest::checkEncodeOutput2()
+void PositionCodecTest::checkEncodeDecode_data()
 {
-    const QByteArray ba = PositionCodec::encode(m_data2);
-    QCOMPARE(ba.size(), (8 + 1 + 10) * 5000); // DocId, VarInt32 len, DiffVarInt position
-    const QByteArray md5 = QCryptographicHash::hash(ba, QCryptographicHash::Md5).toHex();
-    QCOMPARE(md5, QByteArray("2f3710246331002e2332dce560ccd783"));
-    // and now decode the whole stuff
-    QVector<PositionInfo> decodedData = PositionCodec::decode(ba);
-    QCOMPARE(m_data2, decodedData);
+    QTest::addColumn<qsizetype>("elementCount");
+    QTest::addColumn<qsizetype>("positionsCount");
+    QTest::addColumn<qsizetype>("positionStep");
+
+    QTest::newRow("100x3000_2") << qsizetype(100) << qsizetype(3000) << qsizetype(2);
+    QTest::newRow("5000x10_1") << qsizetype(5000) << qsizetype(10) << qsizetype(1);
+    QTest::newRow("200x30000_200") << qsizetype(5000) << qsizetype(10) << qsizetype(200);
 }
 
-void PositionCodecTest::checkEncodeOutput3()
+void PositionCodecTest::checkEncodeDecode()
 {
-    const QByteArray ba = PositionCodec::encode(m_data3);
-    QCOMPARE(ba.size(), (8 + 3 + (2 * 30000)) * 200); // DocId, VarInt32 len, DiffVarInt position
-    const QByteArray md5 = QCryptographicHash::hash(ba, QCryptographicHash::Md5).toHex();
-    QCOMPARE(md5, QByteArray("79e942003c082073b4cee8e376fffdaa"));
-    // and now decode the whole stuff
+    QFETCH(qsizetype, elementCount);
+    QFETCH(qsizetype, positionsCount);
+    QFETCH(qsizetype, positionStep);
+
+    const auto positions = createData(elementCount, positionsCount, positionStep);
+
+    const QByteArray ba = PositionCodec::encode(positions);
+
     QVector<PositionInfo> decodedData = PositionCodec::decode(ba);
-    QCOMPARE(m_data3, decodedData);
+    QCOMPARE(decodedData, positions);
 }
 
 #include "positioncodectest.moc"
