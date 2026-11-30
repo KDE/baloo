@@ -55,7 +55,7 @@ public:
     };
     struct Operation {
         OperationType type;
-        PositionInfo data;
+        uint64_t docId;
     };
 
 private:
@@ -68,7 +68,8 @@ private:
                                      const QMap<QByteArray, Document::TermData>& terms);
     BALOO_ENGINE_NO_EXPORT void removeTerms(quint64 id, const QVector<QByteArray>& terms);
 
-    QHash<QByteArray, QVector<Operation> > m_pendingOperations;
+    QHash<QByteArray, QVector<Operation>> m_pendingOperations;
+    QList<std::tuple<quint64, bool, Document::PositionInfoMap>> m_termOperations;
 
     MDB_txn* m_txn;
     DatabaseDbis m_dbis;

@@ -89,6 +89,8 @@ void WriteTransactionTest::testAddDocument()
     state.docDataDb = {{id, "{\"M\":\"t/p\"}"}};
 
     DBState actualState = DBState::fromTransaction(&tr2);
+    QCOMPARE(actualState.postingDb, state.postingDb);
+    QCOMPARE(actualState.positionDb, state.positionDb);
     QCOMPARE(actualState, state);
 }
 
@@ -318,13 +320,14 @@ void WriteTransactionTest::testTermPositions()
     for (auto pos : {11, 12}) {
         doc3.addPositionTerm("dab", pos);
     }
-    state.positionDb["a"] = {PositionInfo(id1, {1, 3, 6})};
-    state.positionDb["abc"] = {PositionInfo(id1, {2, 4, 5})};
-    if (id1 < id3) {
-        state.positionDb["dab"] = {PositionInfo(id1, {12, 14, 15}), PositionInfo(id3, {11, 12})};
-    } else {
-        state.positionDb["dab"] = {PositionInfo(id3, {11, 12}), PositionInfo(id1, {12, 14, 15})};
-    }
+    state.positionDb[id1] = {
+        TermPositionInfo("a", {1, 3, 6}),
+        TermPositionInfo("abc", {2, 4, 5}),
+        TermPositionInfo("dab", {12, 14, 15}),
+    };
+    state.positionDb[id3] = {
+        TermPositionInfo("dab", {11, 12}),
+    };
 
     {
         Transaction tr(db.get(), Transaction::ReadWrite);
@@ -335,6 +338,8 @@ void WriteTransactionTest::testTermPositions()
     {
         Transaction tr(db.get(), Transaction::ReadOnly);
         DBState actualState = DBState::fromTransaction(&tr);
+        QCOMPARE(actualState.postingDb, state.postingDb);
+        QCOMPARE(actualState.positionDb, state.positionDb);
         QCOMPARE(actualState, state);
     }
 
@@ -356,19 +361,17 @@ void WriteTransactionTest::testTermPositions()
 
     state.postingDb = {{"a", {id1, id2}}, {"abc", {id1, id2}}, {"abcd", {id2}}, {"dab", {id1, id3}}, {"file1", {id1}}, {"file2", {id2}}, {"file3", {id3}} };
     state.docTermsDb = {{id1, {"a", "abc", "dab"}}, {id2, {"a", "abc", "abcd"}}, {id3, {"dab"}} };
-    if (id1 < id2) {
-        state.positionDb["a"] = {PositionInfo(id1, {1, 3, 6}), PositionInfo(id2, {7, 8, 9})};
-        state.positionDb["abc"] = {PositionInfo(id1, {2, 4, 5, 11, 12}), PositionInfo(id2, {7, 8, 9})};
-    } else {
-        state.positionDb["a"] = {PositionInfo(id2, {7, 8, 9}), PositionInfo(id1, {1, 3, 6})};
-        state.positionDb["abc"] = {PositionInfo(id2, {7, 8, 9}), PositionInfo(id1, {2, 4, 5, 11, 12})};
-    }
-    if (id1 < id3) {
-        state.positionDb["dab"] = {PositionInfo(id1, {12, 14, 15, 16, 17}), PositionInfo(id3, {11, 12})};
-    } else {
-        state.positionDb["dab"] = {PositionInfo(id3, {11, 12}), PositionInfo(id1, {12, 14, 15, 16, 17})};
-    }
-    state.positionDb["abcd"] = {PositionInfo(id2, {500})};
+    state.positionDb[id1] = {
+        TermPositionInfo("a", {1, 3, 6}),
+        TermPositionInfo("abc", {2, 4, 5, 11, 12}),
+        TermPositionInfo("dab", {12, 14, 15, 16, 17}),
+    };
+    state.positionDb[id2] = {
+        TermPositionInfo("a", {7, 8, 9}),
+        TermPositionInfo("abc", {7, 8, 9}),
+        TermPositionInfo("abcd", {500}),
+    };
+    state.positionDb[id3] = {TermPositionInfo("dab", {11, 12})};
 
     {
         Transaction tr(db.get(), Transaction::ReadWrite);
@@ -389,13 +392,14 @@ void WriteTransactionTest::testTermPositions()
     for (auto pos : {12, 14, 17}) { // remove 15, 16 from dab
         doc1_clone.addPositionTerm("dab", pos);
     }
-    state.positionDb["a"] = {PositionInfo(id2, {7, 8, 9})}; // doc1 removed
-    state.positionDb.remove("abcd"); // positions for abcd removed
-    if (id1 < id3) {
-        state.positionDb["dab"] = {PositionInfo(id1, {12, 14, 17}), PositionInfo(id3, {11, 12})};
-    } else {
-        state.positionDb["dab"] = {PositionInfo(id3, {11, 12}), PositionInfo(id1, {12, 14, 17})};
-    }
+    state.positionDb[id1] = {
+        TermPositionInfo("abc", {2, 4, 5, 11, 12}),
+        TermPositionInfo("dab", {12, 14, 17}),
+    };
+    state.positionDb[id2] = {
+        TermPositionInfo("a", {7, 8, 9}),
+        TermPositionInfo("abc", {7, 8, 9}),
+    };
 
     {
         Transaction tr(db.get(), Transaction::ReadWrite);
@@ -406,6 +410,8 @@ void WriteTransactionTest::testTermPositions()
     {
         Transaction tr(db.get(), Transaction::ReadOnly);
         DBState actualState = DBState::fromTransaction(&tr);
+        QCOMPARE(actualState.postingDb, state.postingDb);
+        QCOMPARE(actualState.positionDb, state.positionDb);
         QCOMPARE(actualState, state);
     }
 }

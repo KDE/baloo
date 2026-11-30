@@ -7,8 +7,7 @@
 
 #include "positiondb.h"
 #include "dbtest.h"
-#include "positioninfo.h"
-#include "vectorpositioninfoiterator.h"
+#include "termpositioninfo.h"
 
 using namespace Baloo;
 
@@ -19,53 +18,60 @@ private Q_SLOTS:
     void test() {
         PositionDB db(PositionDB::create(m_txn), m_txn);
 
-        QByteArray word("fire");
-        PositionInfo pos1;
-        pos1.docId = 1;
-        pos1.positions = QVector<uint>() << 1 << 5 << 6;
+        TermPositionInfo pos1{"fire", {1, 5, 6}};
 
-        PositionInfo pos2;
-        pos2.docId = 5;
-        pos2.positions = QVector<uint>() << 41 << 96 << 116;
+        TermPositionInfo pos2{"water", {41, 96, 16}};
 
-        QVector<PositionInfo> list = {pos1, pos2};
+        PositionDB::DocumentPositionInfo list0 = {pos1, pos2};
+        PositionDB::DocumentPositionInfo list1 = {{"Xa", {1, 2}}};
 
-        db.put(word, list);
-        QVector<PositionInfo> res = db.get(word);
-        QCOMPARE(res, list);
+        db.put(1, 0, list0);
+        QCOMPARE(db.get(1, 0), list0);
+
+        QCOMPARE(db.get(1), list0);
+
+        db.put(1, 1, list1);
+        QCOMPARE(db.get(1, 1), list1);
+
+        QCOMPARE(db.get(1), list0 + list1);
     }
 
-    void testIter() {
+    void testDelete()
+    {
         PositionDB db(PositionDB::create(m_txn), m_txn);
 
-        QByteArray word("fire");
-        PositionInfo pos1;
-        pos1.docId = 1;
-        pos1.positions = QVector<uint>() << 1 << 5 << 6;
+        PositionDB::DocumentPositionInfo list0 = {{"a", {1, 2}}};
+        PositionDB::DocumentPositionInfo list1 = {{"Xa", {1, 2}}};
 
-        PositionInfo pos2;
-        pos2.docId = 5;
-        pos2.positions = QVector<uint>() << 41 << 96 << 116;
+        {
+            db.put(1, 0, list0);
+            db.put(1, 1, list1);
 
-        QVector<PositionInfo> list = {pos1, pos2};
+            QCOMPARE(db.get(1), list0 + list1);
+        }
 
-        db.put(word, list);
+        {
+            db.del(1);
+            QVERIFY(db.get(1, 0).empty());
+            QVERIFY(db.get(1, 1).empty());
+            QVERIFY(db.get(1).empty());
+        }
 
-        std::unique_ptr<VectorPositionInfoIterator> it{db.iter(word)};
-        QCOMPARE(it->docId(), static_cast<quint64>(0));
-        QVERIFY(it->positions().isEmpty());
+        {
+            db.put(1, 0, list0);
+            db.del(1, 1);
+            QCOMPARE(db.get(1), list0);
 
-        QCOMPARE(it->next(), static_cast<quint64>(1));
-        QCOMPARE(it->docId(), static_cast<quint64>(1));
-        QCOMPARE(it->positions(), pos1.positions);
+            db.put(1, 1, list1);
+            QCOMPARE(db.get(1), list0 + list1);
 
-        QCOMPARE(it->next(), static_cast<quint64>(5));
-        QCOMPARE(it->docId(), static_cast<quint64>(5));
-        QCOMPARE(it->positions(), pos2.positions);
+            db.del(1, 0);
+            QCOMPARE(db.get(1, 1), list1);
+            QCOMPARE(db.get(1), list1);
 
-        QCOMPARE(it->next(), static_cast<quint64>(0));
-        QCOMPARE(it->docId(), static_cast<quint64>(0));
-        QVERIFY(it->positions().isEmpty());
+            db.del(1);
+            QVERIFY(db.get(1).empty());
+        }
     }
 };
 

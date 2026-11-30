@@ -13,6 +13,8 @@
 
 namespace Baloo {
 
+class PositionInfo;
+
 class BALOO_ENGINE_EXPORT VectorPositionInfoIterator : public PostingIterator
 {
 public:

@@ -5,12 +5,13 @@
     SPDX-License-Identifier: LGPL-2.1-or-later
 */
 
-#include "enginedebug.h"
 #include "positiondb.h"
+
+#include "enginedebug.h"
+
 #include "positioncodec.h"
-#include "positioninfo.h"
 #include "postingiterator.h"
-#include "vectorpositioninfoiterator.h"
+#include "termpositioninfo.h"
 
 using namespace Baloo;
 
@@ -50,15 +51,20 @@ MDB_dbi PositionDB::open(MDB_txn* txn)
     return dbi;
 }
 
-void PositionDB::put(const QByteArray& term, const QVector<PositionInfo>& list)
+void PositionDB::put(quint64 docId, uint8_t part, const PositionDB::DocumentPositionInfo &list)
 {
-    Q_ASSERT(!term.isEmpty());
+    Q_ASSERT(docId);
     Q_ASSERT(!list.isEmpty());
 
-    MDB_val key;
-    key.mv_size = term.size();
-    key.mv_data = static_cast<void*>(const_cast<char*>(term.constData()));
+    std::array<uint8_t, sizeof(quint64) + 1> keyData;
+    memcpy(keyData.data(), &docId, sizeof(quint64));
+    keyData[8] = part;
 
+    MDB_val key;
+    key.mv_size = keyData.size();
+    key.mv_data = keyData.data();
+
+    // qCDebug(ENGINE) << "PositionDB::put" << docId << part << list.size();
     QByteArray data = PositionCodec::encode(list);
 
     MDB_val val;
@@ -67,70 +73,136 @@ void PositionDB::put(const QByteArray& term, const QVector<PositionInfo>& list)
 
     int rc = mdb_put(m_txn, m_dbi, &key, &val, 0);
     if (rc) {
-        qCWarning(ENGINE) << "PositionDB::put" << mdb_strerror(rc);
+        qCWarning(ENGINE) << "PositionDB::put" << docId << mdb_strerror(rc);
     }
 }
 
-QVector<PositionInfo> PositionDB::get(const QByteArray& term)
+PositionDB::DocumentPositionInfo PositionDB::get(quint64 docId, uint8_t part) const
 {
-    Q_ASSERT(!term.isEmpty());
+    Q_ASSERT(docId);
+
+    std::array<uint8_t, sizeof(quint64) + 1> keyData;
+    memcpy(keyData.data(), &docId, sizeof(quint64));
+    keyData[8] = part;
 
     MDB_val key;
-    key.mv_size = term.size();
-    key.mv_data = static_cast<void*>(const_cast<char*>(term.constData()));
+    key.mv_size = keyData.size();
+    key.mv_data = keyData.data();
 
     MDB_val val{0, nullptr};
     int rc = mdb_get(m_txn, m_dbi, &key, &val);
     if (rc) {
         if (rc != MDB_NOTFOUND) {
-            qCDebug(ENGINE) << "PositionDB::get" << term << mdb_strerror(rc);
+            qCDebug(ENGINE) << "PositionDB::get" << docId << mdb_strerror(rc);
         }
-        return QVector<PositionInfo>();
+        return {};
     }
 
-    QByteArray data = QByteArray::fromRawData(static_cast<char*>(val.mv_data), val.mv_size);
+    QByteArrayView data(static_cast<const char *>(val.mv_data), val.mv_size);
+    // qCDebug(ENGINE) << "PositionDB::get" << docId << part << data << PositionCodec::decode(data);
 
     return PositionCodec::decode(data);
 }
 
-void PositionDB::del(const QByteArray& term)
+PositionDB::DocumentPositionInfo PositionDB::get(quint64 docId) const
 {
-    Q_ASSERT(!term.isEmpty());
+    Q_ASSERT(docId);
+
+    MDB_cursor *cursor;
+    if (int rc = mdb_cursor_open(m_txn, m_dbi, &cursor); rc != 0) {
+        qCWarning(ENGINE) << "PositionDB::get" << mdb_strerror(rc);
+        return {};
+    }
+
+    std::array<uint8_t, sizeof(quint64)> keyData;
+    memcpy(keyData.data(), &docId, sizeof(quint64));
 
     MDB_val key;
-    key.mv_size = term.size();
-    key.mv_data = static_cast<void*>(const_cast<char*>(term.constData()));
+    key.mv_size = keyData.size();
+    key.mv_data = keyData.data();
+
+    PositionDB::DocumentPositionInfo allInfo;
+
+    MDB_val val{0, nullptr};
+    int rc = mdb_cursor_get(cursor, &key, &val, MDB_SET_RANGE);
+    while (rc == 0) {
+        const QByteArrayView foundKey(static_cast<char *>(key.mv_data), key.mv_size);
+        if (!foundKey.startsWith(keyData)) {
+            break;
+        }
+        QByteArrayView data(static_cast<const char *>(val.mv_data), val.mv_size);
+
+        // qCDebug(ENGINE) << "PositionDB::get" << docId << data << PositionCodec::decode(data);
+        allInfo.append(PositionCodec::decode(data));
+
+        rc = mdb_cursor_get(cursor, &key, &val, MDB_NEXT);
+    }
+
+    if (rc != 0 && rc != MDB_NOTFOUND) {
+        qCDebug(ENGINE) << "PositionDB::get all" << docId << mdb_strerror(rc);
+    }
+    mdb_cursor_close(cursor);
+
+    return allInfo;
+}
+
+void PositionDB::del(quint64 docId, uint8_t part)
+{
+    Q_ASSERT(docId);
+
+    std::array<uint8_t, sizeof(quint64) + 1> keyData;
+    memcpy(keyData.data(), &docId, sizeof(quint64));
+    keyData[8] = part;
+
+    MDB_val key;
+    key.mv_size = keyData.size();
+    key.mv_data = keyData.data();
 
     int rc = mdb_del(m_txn, m_dbi, &key, nullptr);
     if (rc != 0 && rc != MDB_NOTFOUND) {
-        qCDebug(ENGINE) << "PositionDB::del" << term << mdb_strerror(rc);
+        qCDebug(ENGINE) << "PositionDB::del" << docId << mdb_strerror(rc);
     }
 }
 
-//
-// Query
-//
-
-VectorPositionInfoIterator* PositionDB::iter(const QByteArray& term)
+void PositionDB::del(quint64 docId)
 {
-    Q_ASSERT(!term.isEmpty());
+    Q_ASSERT(docId);
+
+    MDB_cursor *cursor;
+    if (int rc = mdb_cursor_open(m_txn, m_dbi, &cursor); rc != 0) {
+        qCWarning(ENGINE) << "PositionDB::del" << docId << mdb_strerror(rc);
+        return;
+    }
+
+    std::array<uint8_t, sizeof(quint64)> keyData;
+    memcpy(keyData.data(), &docId, sizeof(quint64));
 
     MDB_val key;
-    key.mv_size = term.size();
-    key.mv_data = static_cast<void*>(const_cast<char*>(term.constData()));
+    key.mv_size = keyData.size();
+    key.mv_data = keyData.data();
 
-    MDB_val val{0, nullptr};
-    int rc = mdb_get(m_txn, m_dbi, &key, &val);
-    if (rc) {
-        qCDebug(ENGINE) << "PositionDB::iter" << term << mdb_strerror(rc);
-        return nullptr;
+    int rc = mdb_cursor_get(cursor, &key, nullptr, MDB_SET_RANGE);
+    while (rc == 0) {
+        const QByteArrayView foundKey(static_cast<char *>(key.mv_data), key.mv_size);
+        if (!foundKey.startsWith(keyData)) {
+            break;
+        }
+
+        rc = mdb_cursor_del(cursor, 0);
+        if (rc != 0) {
+            qCDebug(ENGINE) << "PositionDB::del" << docId << mdb_strerror(rc);
+        }
+        rc = mdb_cursor_get(cursor, &key, nullptr, MDB_NEXT);
     }
 
-    QByteArray ba(static_cast<char*>(val.mv_data), val.mv_size);
-    return new VectorPositionInfoIterator(PositionCodec::decode(ba));
+    if (rc != 0 && rc != MDB_NOTFOUND) {
+        qCDebug(ENGINE) << "PositionDB::del" << docId << mdb_strerror(rc);
+    }
+
+    mdb_cursor_close(cursor);
 }
 
-QMap<QByteArray, QVector<PositionInfo>> PositionDB::toTestMap() const
+QMap<quint64, PositionDB::DocumentPositionInfo> PositionDB::toTestMap() const
 {
     MDB_cursor* cursor;
     mdb_cursor_open(m_txn, m_dbi, &cursor);
@@ -138,7 +210,7 @@ QMap<QByteArray, QVector<PositionInfo>> PositionDB::toTestMap() const
     MDB_val key = {0, nullptr};
     MDB_val val;
 
-    QMap<QByteArray, QVector<PositionInfo>> map;
+    QMap<quint64, DocumentPositionInfo> map;
     while (1) {
         int rc = mdb_cursor_get(cursor, &key, &val, MDB_NEXT);
         if (rc == MDB_NOTFOUND) {
@@ -149,10 +221,12 @@ QMap<QByteArray, QVector<PositionInfo>> PositionDB::toTestMap() const
             break;
         }
 
-        const QByteArray ba(static_cast<char*>(key.mv_data), key.mv_size);
-        const QByteArray data(static_cast<char*>(val.mv_data), val.mv_size);
-        const QVector<PositionInfo> vinfo = PositionCodec().decode(data);
-        map.insert(ba, vinfo);
+        quint64 id = 0;
+        memcpy(&id, key.mv_data, sizeof(quint64));
+        const QByteArrayView data(static_cast<char *>(val.mv_data), val.mv_size);
+        qCDebug(ENGINE) << "PositionDB::toTestMap" << data << PositionCodec::decode(data);
+        const DocumentPositionInfo vinfo = PositionCodec::decode(data);
+        map.insert(id, vinfo);
     }
 
     mdb_cursor_close(cursor);

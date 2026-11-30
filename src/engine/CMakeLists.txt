@@ -14,14 +14,12 @@ set(BALOO_ENGINE_SRCS
     indexerstate.cpp
     mtimedb.cpp
     orpostingiterator.cpp
-    phraseanditerator.cpp
     positiondb.cpp
     postingdb.cpp
     postingiterator.cpp
     termgenerator.cpp
     transaction.cpp
     vectorpostingiterator.cpp
-    vectorpositioninfoiterator.cpp
     writetransaction.cpp
     global.cpp
     fsutils.cpp

@@ -10,32 +10,33 @@
 
 #include "engine_export.h"
 
-#include <QByteArray>
+#include <QList>
 #include <QMap>
-#include <QVector>
 #include <lmdb.h>
 
 namespace Baloo {
 
-class PositionInfo;
-class VectorPositionInfoIterator;
+class TermPositionInfo;
 
 class BALOO_ENGINE_EXPORT PositionDB
 {
 public:
+    using DocumentPositionInfo = QList<TermPositionInfo>;
+
     explicit PositionDB(MDB_dbi dbi, MDB_txn* txn);
     ~PositionDB();
 
     static MDB_dbi create(MDB_txn* txn);
     static MDB_dbi open(MDB_txn* txn);
 
-    void put(const QByteArray& term, const QVector<PositionInfo>& list);
-    QVector<PositionInfo> get(const QByteArray& term);
-    void del(const QByteArray& term);
+    void put(quint64 docId, uint8_t part, const DocumentPositionInfo &list);
+    DocumentPositionInfo get(quint64 docId) const;
+    DocumentPositionInfo get(quint64 docId, uint8_t part) const;
+    void del(quint64 docId);
+    void del(quint64 docId, uint8_t part);
 
-    VectorPositionInfoIterator* iter(const QByteArray& term);
+    QMap<quint64, DocumentPositionInfo> toTestMap() const;
 
-    QMap<QByteArray, QVector<PositionInfo>> toTestMap() const;
 private:
     MDB_txn* m_txn;
     MDB_dbi m_dbi;

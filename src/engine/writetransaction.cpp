@@ -10,14 +10,15 @@
 
 #include "enginedebug.h"
 
-#include "postingdb.h"
+#include "documentdatadb.h"
 #include "documentdb.h"
 #include "documentiddb.h"
-#include "positiondb.h"
 #include "documenttimedb.h"
-#include "documentdatadb.h"
-#include "mtimedb.h"
 #include "idutils.h"
+#include "mtimedb.h"
+#include "positiondb.h"
+#include "postingdb.h"
+#include "termpositioninfo.h"
 
 using namespace Baloo;
 
@@ -61,10 +62,12 @@ void WriteTransaction::addDocument(const Document& doc)
     }
 
     QVector<QByteArray> docTerms = addTerms(id, doc.m_terms);
+    m_termOperations.append({id, false, doc.m_terms});
     Q_ASSERT(!docTerms.empty());
     documentTermsDB.put(id, docTerms);
 
     QVector<QByteArray> docXattrTerms = addTerms(id, doc.m_xattrTerms);
+    m_termOperations.append({id, true, doc.m_xattrTerms});
     if (!docXattrTerms.isEmpty()) {
         documentXattrTermsDB.put(id, docXattrTerms);
     }
@@ -102,8 +105,7 @@ QVector<QByteArray> WriteTransaction::addTerms(quint64 id, const QMap<QByteArray
 
         Operation op;
         op.type = AddId;
-        op.data.docId = id;
-        op.data.positions = it.value();
+        op.docId = id;
 
         m_pendingOperations[term].append(op);
     }
@@ -122,11 +124,15 @@ void WriteTransaction::removeDocument(quint64 id)
     DocumentIdDB failedIndexingDB(m_dbis.failedIdDbi, m_txn);
     MTimeDB mtimeDB(m_dbis.mtimeDbi, m_txn);
     DocumentUrlDB docUrlDB(m_dbis.idTreeDbi, m_dbis.idFilenameDbi, m_txn);
+    PositionDB positionDB(m_dbis.positionDBi, m_txn);
 
     removeTerms(id, documentTermsDB.get(id));
+    positionDB.del(id, 0);
+
     removeTerms(id, documentFileNameTermsDB.get(id));
     if (documentXattrTermsDB.contains(id)) {
         removeTerms(id, documentXattrTermsDB.get(id));
+        positionDB.del(id, 1);
     }
 
     documentTermsDB.del(id);
@@ -147,10 +153,11 @@ void WriteTransaction::removeDocument(quint64 id)
 
 void WriteTransaction::removeTerms(quint64 id, const QVector<QByteArray>& terms)
 {
+    m_pendingOperations.reserve(m_pendingOperations.size() + terms.size());
     for (const QByteArray& term : terms) {
         Operation op;
         op.type = RemoveId;
-        op.data.docId = id;
+        op.docId = id;
 
         m_pendingOperations[term].append(op);
     }
@@ -215,6 +222,8 @@ void WriteTransaction::replaceDocument(const Document& doc, DocumentOperations o
         QVector<QByteArray> prevTerms = documentTermsDB.get(id);
         QVector<QByteArray> docTerms = replaceTerms(id, prevTerms, doc.m_terms);
 
+        m_termOperations.append({id, false, doc.m_terms});
+
         if (docTerms != prevTerms) {
             documentTermsDB.put(id, docTerms);
         }
@@ -223,6 +232,8 @@ void WriteTransaction::replaceDocument(const Document& doc, DocumentOperations o
     if (operations & XAttrTerms) {
         QVector<QByteArray> prevTerms = documentXattrTermsDB.get(id);
         QVector<QByteArray> docXattrTerms = replaceTerms(id, prevTerms, doc.m_xattrTerms);
+
+        m_termOperations.append({id, true, doc.m_xattrTerms});
 
         if (docXattrTerms != prevTerms) {
             if (!docXattrTerms.isEmpty()) {
@@ -283,7 +294,7 @@ QVector< QByteArray > WriteTransaction::replaceTerms(quint64 id, const QVector<Q
     for (const QByteArray& term : prevTerms) {
         Operation op;
         op.type = RemoveId;
-        op.data.docId = id;
+        op.docId = id;
 
         m_pendingOperations[term].append(op);
     }
@@ -305,30 +316,15 @@ void WriteTransaction::commit()
 
         PostingList list = postingDB.get(term);
 
-        bool fetchedPositionList = false;
-        QVector<PositionInfo> positionList;
-
         for (const Operation& op : operations) {
-            quint64 id = op.data.docId;
+            quint64 id = op.docId;
 
             if (op.type == AddId) {
+                // qDebug() << "Add" << id << term;
                 sortedIdInsert(list, id);
-
-                if (!op.data.positions.isEmpty()) {
-                    if (!fetchedPositionList) {
-                        positionList = positionDB.get(term);
-                        fetchedPositionList = true;
-                    }
-                    sortedIdInsert(positionList, op.data);
-                }
-            }
-            else {
+            } else {
+                // qDebug() << "Rem" << id << term;
                 sortedIdRemove(list, id);
-                if (!fetchedPositionList) {
-                    positionList = positionDB.get(term);
-                    fetchedPositionList = true;
-                }
-                sortedIdRemove(positionList, PositionInfo(id));
             }
         }
 
@@ -337,15 +333,30 @@ void WriteTransaction::commit()
         } else {
             postingDB.del(term);
         }
-
-        if (fetchedPositionList) {
-            if (!positionList.isEmpty()) {
-                positionDB.put(term, positionList);
-            } else {
-                positionDB.del(term);
-            }
-        }
     }
 
     m_pendingOperations.clear();
+
+    for (const auto &document : m_termOperations) {
+        const auto [id, isXattr, termPositions] = document;
+        if (termPositions.isEmpty()) {
+            // qDebug() << "Skip" << id << isXattr;
+        } else {
+            PositionDB::DocumentPositionInfo termPositionList;
+            termPositionList.reserve(termPositions.size());
+            for (const auto &[term, positions] : termPositions.asKeyValueRange()) {
+                if (!positions.isEmpty()) {
+                    termPositionList.append({term, positions});
+                }
+            }
+            // qDebug() << "Up" << id << isXattr; // << termPositions << "->" << termPositionList;
+            uint8_t part = isXattr ? 1 : 0;
+            if (termPositionList.isEmpty()) {
+                positionDB.del(id, part);
+            } else {
+                positionDB.put(id, part, termPositionList);
+            }
+        }
+    }
+    m_termOperations.clear();
 }
