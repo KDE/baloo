@@ -338,7 +338,6 @@ void Transaction::abort()
 PostingIterator::Ptr Transaction::postingIterator(const EngineQuery &query) const
 {
     PostingDB postingDb(m_dbis.postingDbi, m_txn);
-    PositionDB positionDb(m_dbis.positionDBi, m_txn);
 
     const auto subQueries = query.subQueries();
     if (subQueries.size() == 1) {
@@ -349,20 +348,44 @@ PostingIterator::Ptr Transaction::postingIterator(const EngineQuery &query) cons
         } else {
             return postingDb.prefixIter(subQueries[0].m_term);
         }
-    } else {
-        std::vector<std::unique_ptr<VectorPositionInfoIterator>> vec;
-        vec.reserve(subQueries.size());
-        for (const auto &sq : subQueries) {
-            auto termMatch = std::unique_ptr<VectorPositionInfoIterator>(positionDb.iter(sq.m_term));
-            if (!termMatch) {
-                return nullptr;
-            }
-            vec.push_back(std::move(termMatch));
-        }
-
-        return std::make_unique<PhraseAndIterator>(std::move(vec));
     }
-    return nullptr;
+
+    qCDebug(ENGINE) << subQueries;
+    PostingList out = postingDb.get(subQueries[0].m_term);
+    qCDebug(ENGINE) << subQueries[0].m_term << out;
+    if (out.empty()) {
+        return nullptr;
+    }
+
+    PostingList vec1;
+
+    for (const auto &sq : subQueries.sliced(1)) {
+        auto vec2 = postingDb.get(sq.m_term);
+
+        std::swap(vec1, out);
+        out.resize(0);
+        out.reserve(std::min(vec1.size(), vec2.size()));
+        std::ranges::set_intersection(vec1, vec2, std::back_inserter(out));
+        qCDebug(ENGINE) << sq.m_term << vec2 << "->" << out;
+
+        if (out.empty()) {
+            return nullptr;
+        }
+    }
+
+    PositionDB positionDb(m_dbis.positionDBi, m_txn);
+    auto removed = std::ranges::remove_if(out, [&positionDb, &query](auto id) {
+        const auto data = positionDb.get(id);
+        auto matched = query.match(data);
+        qCDebug(ENGINE) << id << data << "->" << matched;
+        return !matched;
+    });
+    if (removed.begin() == out.begin()) {
+        return nullptr;
+    }
+    out.erase(removed.begin(), removed.end());
+
+    return std::make_unique<VectorPostingIterator>(std::move(out));
 }
 
 PostingIterator::Ptr Transaction::postingIterator(const MimetypeQuery &query) const
@@ -424,25 +447,6 @@ PostingIterator::Ptr Transaction::postingIterator(const MimetypeQuery &query) co
         }
     });
     out.erase(removed.begin(), removed.end());
-
-    if (!deferred.isEmpty()) {
-        PositionDB positionDb(m_dbis.positionDBi, m_txn);
-        std::vector<std::unique_ptr<VectorPositionInfoIterator>> vec;
-        vec.reserve(terms.size());
-        for (const auto &term : terms) {
-            auto positionInfos{positionDb.get('M' + term)};
-            positionInfos.removeIf([&deferred](const auto info) {
-                return !deferred.contains(info.docId);
-            });
-            vec.push_back(std::make_unique<VectorPositionInfoIterator>(positionInfos));
-        }
-        deferred.clear();
-        PhraseAndIterator phraseIter{std::move(vec)};
-        while (const auto id = phraseIter.next()) {
-            out.append(id);
-        }
-        std::ranges::sort(out);
-    }
 
     return std::make_unique<VectorPostingIterator>(std::move(out));
 }

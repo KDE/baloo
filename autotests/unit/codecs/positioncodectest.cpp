@@ -5,9 +5,11 @@
     SPDX-License-Identifier: LGPL-2.1-only OR LGPL-3.0-only OR LicenseRef-KDE-Accepted-LGPL
 */
 
-#include <QTest>
 #include "positioncodec.h"
 #include "positioninfo.h"
+#include "termpositioninfo.h"
+
+#include <QTest>
 
 using namespace Baloo;
 using namespace Qt::StringLiterals;
@@ -34,13 +36,13 @@ QTEST_MAIN ( PositionCodecTest )
 
 namespace
 {
-QVector<PositionInfo> createData(qsizetype elementCount, qsizetype positionsCount, qsizetype positionStep)
+PositionDB::DocumentPositionInfo createData(qsizetype elementCount, qsizetype positionsCount, qsizetype positionStep)
 {
-    QVector<PositionInfo> positions;
+    PositionDB::DocumentPositionInfo positions;
     positions.reserve(elementCount);
     for (int i = 0; i < elementCount; ++i) {
-        quint64 docId = (i + 1) * 4711;
-        PositionInfo info(docId);
+        auto term = QByteArray::number((i + 1) * 4711);
+        TermPositionInfo info(term, {});
         info.positions.reserve(positionsCount);
         for (int j = 0; j < positionsCount; j++) {
             info.positions.append((j + 1) * positionStep);
@@ -53,28 +55,38 @@ QVector<PositionInfo> createData(qsizetype elementCount, qsizetype positionsCoun
 
 void PositionCodecTest::checkEncode_data()
 {
-    QTest::addColumn<QVector<PositionInfo>>("positions");
+    using DocumentPositionInfo = PositionDB::DocumentPositionInfo;
+    QTest::addColumn<DocumentPositionInfo>("positions");
     QTest::addColumn<QByteArray>("data");
 
-    auto addRow = [](const char name[], const QVector<PositionInfo> &positions, const QByteArray &data) {
+    auto addRow = [](const char name[], const DocumentPositionInfo &positions, const QByteArray &data) {
         QTest::newRow(name) << positions << data;
     };
     addRow("empty", {}, "");
-    addRow("1x1", {{0x1, {7}}}, "\x01\x00\x00\x00\x00\x00\x00\x00\x01\x07"_ba);
+    addRow("1x1",
+           {{"t1", {7}}},
+           "\x02\x00\x00\x00\x00\x00\x00\x00"
+           "t1\x01\x07"_ba);
     addRow("2x1",
-           {{0x1, {3}}, {0x2, {4}}},
-           "\x01\x00\x00\x00\x00\x00\x00\x00\x01\x03"
-           "\x02\x00\x00\x00\x00\x00\x00\x00\x01\x04"_ba);
-    addRow("1x2", {{0x2345, {3, 8}}}, "\x45\x23\x00\x00\x00\x00\x00\x00\x02\x03\x05"_ba);
+           {{"t1", {3}}, TermPositionInfo{"t2", {4}}},
+           "\x02\x00\x00\x00\x00\x00\x00\x00"
+           "t1\x01\x03"
+           "\x02\x00\x00\x00\x00\x00\x00\x00"
+           "t2\x01\x04"_ba);
+    addRow("1x2",
+           {{"t2345", {3, 8}}},
+           "\x05\x00\x00\x00\x00\x00\x00\x00"
+           "t2345\x02\x03\x05"_ba);
     addRow("1x3",
-           {{0x12345, {3, 0x105, 0x8409}}},
-           "\x45\x23\x01\x00\x00\x00\x00\x00"
+           {{"t12345", {3, 0x105, 0x8409}}},
+           "\x06\x00\x00\x00\x00\x00\x00\x00"
+           "t12345"
            "\x03\x03\x82\x02\x84\x86\x02"_ba);
 }
 
 void PositionCodecTest::checkEncode()
 {
-    QFETCH(QVector<PositionInfo>, positions);
+    QFETCH(PositionDB::DocumentPositionInfo, positions);
     QFETCH(QByteArray, data);
 
     const QByteArray ba = PositionCodec::encode(positions);
@@ -103,7 +115,7 @@ void PositionCodecTest::checkEncodeDecode()
 
     const QByteArray ba = PositionCodec::encode(positions);
 
-    QVector<PositionInfo> decodedData = PositionCodec::decode(ba);
+    const auto decodedData = PositionCodec::decode(QByteArrayView(ba));
     QCOMPARE(decodedData, positions);
 }
 

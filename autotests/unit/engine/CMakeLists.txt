@@ -23,7 +23,6 @@ baloo_engine_auto_tests(
     andpostingiteratortest
     orpostingiteratortest
     postingiteratortest
-    phraseanditeratortest
 )
 
 add_executable(termgeneratortest_bin

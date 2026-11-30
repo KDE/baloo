@@ -10,9 +10,14 @@
 
 #include "engine_export.h"
 
+#include "termpositioninfo.h"
+#include "termpositionmatcher.h"
+
 #include <QByteArray>
 #include <QVector>
 #include <QDebug>
+
+#include <vector>
 
 namespace Baloo {
 
@@ -41,6 +46,23 @@ public:
 
     bool empty() {
         return m_subQueries.isEmpty();
+    }
+
+    bool match(const QList<TermPositionInfo> &position) const
+    {
+        std::vector<TermPositionInfo::PositionList> termPositions;
+        termPositions.reserve(m_subQueries.size());
+        for (const auto &sq : m_subQueries) {
+            const auto &term = sq.m_term;
+            auto termPosition = std::find_if(position.begin(), position.end(), [term](auto info) {
+                return info.term == term;
+            });
+            if (termPosition == position.end()) {
+                return false;
+            }
+            termPositions.push_back(termPosition->positions);
+        }
+        return checkPositionMatch(termPositions);
     }
 
     QVector<PhraseTerm> subQueries() const

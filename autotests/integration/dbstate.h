@@ -8,22 +8,23 @@
 #ifndef BALOO_DBSTATE_H
 #define BALOO_DBSTATE_H
 
-#include "transaction.h"
-#include "postingdb.h"
-#include "documentdb.h"
-#include "documenturldb.h"
-#include "documentiddb.h"
 #include "documentdatadb.h"
-#include "positiondb.h"
+#include "documentdb.h"
+#include "documentiddb.h"
 #include "documenttimedb.h"
+#include "documenturldb.h"
+#include "positiondb.h"
+#include "postingdb.h"
+#include "termpositioninfo.h"
+#include "transaction.h"
 
 namespace Baloo {
 
 class DBState {
 public:
     QMap<QByteArray, PostingList> postingDb;
-    QMap<QByteArray, QVector<PositionInfo>> positionDb;
 
+    QMap<quint64, PositionDB::DocumentPositionInfo> positionDb;
     QMap<quint64, QVector<QByteArray>> docTermsDb;
     QMap<quint64, QVector<QByteArray>> docFileNameTermsDb;
     QMap<quint64, QVector<QByteArray>> docXAttrTermsDb;
