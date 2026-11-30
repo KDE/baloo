@@ -24,6 +24,10 @@ private Q_SLOTS:
     void checkEncode_data();
     void checkEncodeDecode();
     void checkEncodeDecode_data();
+    void benchmarkEncode();
+    void benchmarkEncode_data();
+    void benchmarkDecode();
+    void benchmarkDecode_data();
 };
 
 QTEST_MAIN ( PositionCodecTest )
@@ -101,6 +105,43 @@ void PositionCodecTest::checkEncodeDecode()
 
     QVector<PositionInfo> decodedData = PositionCodec::decode(ba);
     QCOMPARE(decodedData, positions);
+}
+
+void PositionCodecTest::benchmarkEncode()
+{
+    QFETCH(qsizetype, elementCount);
+    QFETCH(qsizetype, positionsCount);
+    QFETCH(qsizetype, positionStep);
+
+    const auto positions = createData(elementCount, positionsCount, positionStep);
+
+    QBENCHMARK {
+        PositionCodec::encode(positions);
+    }
+}
+
+void PositionCodecTest::benchmarkEncode_data()
+{
+    checkEncodeDecode_data();
+}
+
+void PositionCodecTest::benchmarkDecode()
+{
+    QFETCH(qsizetype, elementCount);
+    QFETCH(qsizetype, positionsCount);
+    QFETCH(qsizetype, positionStep);
+
+    const auto positions = createData(elementCount, positionsCount, positionStep);
+    const auto data = PositionCodec::encode(positions);
+
+    QBENCHMARK {
+        PositionCodec::decode(data);
+    }
+}
+
+void PositionCodecTest::benchmarkDecode_data()
+{
+    checkEncodeDecode_data();
 }
 
 #include "positioncodectest.moc"
