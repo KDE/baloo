@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: https://bugs.kde.org\n"
 "POT-Creation-Date: 2026-11-06 00:45+0000\n"
-"PO-Revision-Date: 2026-11-06 19:39+0300\n"
+"PO-Revision-Date: 2026-12-03 20:18+0300\n"
 "Last-Translator: Emir SARI <emir_sari@icloud.com>\n"
 "Language-Team: Turkish <kde-l10n-tr@kde.org>\n"
 "Language: tr\n"
@@ -32,7 +32,7 @@ msgstr "volkangezer@gmail.com"
 #, kde-format
 msgctxt "'listTypes' table header"
 msgid "<typeString>     Description"
-msgstr "<türDizisi>      Açıklama"
+msgstr "<türDizgesi>      Açıklama"
 
 #: main.cpp:66
 #, kde-format
@@ -114,7 +114,7 @@ msgstr "Aranacak verinin türü"
 #, kde-format
 msgctxt "option value name"
 msgid "typeString"
-msgstr "türDizisi"
+msgstr "türDizgesi"
 
 #: main.cpp:142
 #, kde-format
@@ -124,7 +124,7 @@ msgstr "Desteklenen <aramaKapsamı> değerleri"
 #: main.cpp:144
 #, kde-format
 msgid "Show supported <typeString> values"
-msgstr "Desteklenen <türDizisi> değerleri"
+msgstr "Desteklenen <türDizgesi> değerleri"
 
 #: main.cpp:146
 #, kde-format
