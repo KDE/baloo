@@ -1,0 +1,530 @@
+# Uzbek (New Latin) translation for KDE.
+# Copyright (C) 2026 KDE Community
+# This file is distributed under the same license as the package.
+#
+# SPDX-FileCopyrightText: 2026 Mirzobek İdiyev <idiyevmh@gmail.com>
+msgid ""
+msgstr ""
+"Project-Id-Version: balooctl6\n"
+"Report-Msgid-Bugs-To: https://bugs.kde.org\n"
+"POT-Creation-Date: 2026-10-29 00:49+0000\n"
+"PO-Revision-Date: 2026-11-21 20:08+0500\n"
+"Last-Translator: Mirzobek Idiyev <idiyevmh@gmail.com>\n"
+"Language-Team: Uzbek <kde-i18n-doc@kde.org>\n"
+"Language: uz\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Generator: Lokalize 26.08.3\n"
+
+#, kde-format
+msgctxt "NAME OF TRANSLATORS"
+msgid "Your names"
+msgstr "Mirzobek Idiyev"
+
+#, kde-format
+msgctxt "EMAIL OF TRANSLATORS"
+msgid "Your emails"
+msgstr "idiyevmh@gmail.com"
+
+#: clearcommand.cpp:30
+#, kde-format
+msgid "Immediately clear entries from the index"
+msgstr "Yozuvlarni indeksdan darhol tozalaş"
+
+#: configcommand.cpp:45
+#, kde-format
+msgid "Manipulate the Baloo configuration"
+msgstr "Baloo moslamalarini boşqariş"
+
+#: configcommand.cpp:68
+#, kde-format
+msgid "The config command can be used to manipulate the Baloo Configuration\n"
+msgstr ""
+"config buyruğidan Baloo moslamalarini boşqariş uçun foydalaniş mumkin\n"
+
+#: configcommand.cpp:69
+#, kde-format
+msgid ""
+"Usage: balooctl config <command>\n"
+"\n"
+msgstr ""
+"Foydalaniş: balooctl config <buyruq>\n"
+"\n"
+
+#: configcommand.cpp:70
+#, kde-format
+msgid "Possible Commands:\n"
+msgstr "Mumkin bölgan buyruqlar:\n"
+
+#: configcommand.cpp:72
+#, kde-format
+msgid "Add a value to config parameter"
+msgstr "Moslama parametriga qiymat qöşiş"
+
+#: configcommand.cpp:73
+#, kde-format
+msgid "Remove a value from a config parameter"
+msgstr "Moslama parametridan qiymatni olib taşlaş"
+
+#: configcommand.cpp:74
+#, kde-format
+msgid "Show the value of a config parameter"
+msgstr "Moslama parametri qiymatini körsatiş"
+
+#: configcommand.cpp:75
+#, kde-format
+msgid "Set the value of a config parameter"
+msgstr "Moslama parametri qiymatini belgilaş"
+
+#: configcommand.cpp:76
+#, kde-format
+msgid "Display this help menu"
+msgstr "Uşbu yordam menyusini körsatiş"
+
+#: configcommand.cpp:82
+#, kde-format
+msgid ""
+"The following configuration options may be listed:\n"
+"\n"
+msgstr ""
+"Quyidagi moslama parametrlari röyxatga olinişi mumkin:\n"
+"\n"
+
+#: configcommand.cpp:84 configcommand.cpp:367
+#, kde-format
+msgid "Controls if Baloo indexes hidden files and folders"
+msgstr "Baloo yaşirin fayl va jildlarni indekslaydimi-yöqmi boşqaradi"
+
+#: configcommand.cpp:85 configcommand.cpp:368
+#, kde-format
+msgid "Controls if Baloo indexes file content"
+msgstr "Baloo fayl tarkibini indekslaydimi-yöqmi boşqaradi"
+
+#: configcommand.cpp:86 configcommand.cpp:153 configcommand.cpp:244
+#, kde-format
+msgid "The list of folders which Baloo indexes"
+msgstr "Baloo indekslaydigan jildlar röyxati"
+
+#: configcommand.cpp:87 configcommand.cpp:154 configcommand.cpp:245
+#, kde-format
+msgid "The list of folders which Baloo will never index"
+msgstr "Baloo heç qaçon indekslamaydigan jildlar röyxati"
+
+#: configcommand.cpp:88 configcommand.cpp:155 configcommand.cpp:246
+#, kde-format
+msgid "The list of filters which are used to exclude files"
+msgstr "Fayllarni istisno qiliş uçun işlatiladigan filtrlar röyxati"
+
+#: configcommand.cpp:89 configcommand.cpp:156 configcommand.cpp:247
+#, kde-format
+msgid "The list of mimetypes which are used to exclude files"
+msgstr "Fayllarni istisno qiliş uçun işlatiladigan MIME turlari röyxati"
+
+#: configcommand.cpp:145 configcommand.cpp:236 configcommand.cpp:359
+#: configcommand.cpp:429
+#, kde-format
+msgid "Config parameter could not be found\n"
+msgstr "Moslama parametri topilmadi\n"
+
+#: configcommand.cpp:151 configcommand.cpp:242 configcommand.cpp:365
+#, kde-format
+msgid ""
+"The following configuration options may be modified:\n"
+"\n"
+msgstr ""
+"Quyidagi moslama parametrlarini özgartiriş mumkin:\n"
+"\n"
+
+#: configcommand.cpp:164 configcommand.cpp:184 configcommand.cpp:255
+#: configcommand.cpp:290
+#, kde-format
+msgid "A folder must be provided\n"
+msgstr "Jild körsatilişi kerak\n"
+
+#: configcommand.cpp:172
+#, kde-format
+msgid "%1 is not in the list of include folders"
+msgstr "%1 qöşiladigan jildlar röyxatida yöq"
+
+#: configcommand.cpp:192
+#, kde-format
+msgid "%1 is not in the list of exclude folders"
+msgstr "%1 istisno qilinadigan jildlar röyxatida yöq"
+
+#: configcommand.cpp:204 configcommand.cpp:325
+#, kde-format
+msgid "A filter must be provided\n"
+msgstr "Filtr körsatilişi kerak\n"
+
+#: configcommand.cpp:210
+#, kde-format
+msgid "%1 is not in list of exclude filters"
+msgstr "%1 istisno filtrlar röyxatida yöq"
+
+#: configcommand.cpp:221 configcommand.cpp:343
+#, kde-format
+msgid "A mimetype must be provided\n"
+msgstr "MIME turi körsatilişi kerak\n"
+
+#: configcommand.cpp:227
+#, kde-format
+msgid "%1 is not in list of exclude mimetypes"
+msgstr "%1 istisno MIME turlari röyxatida yöq"
+
+#: configcommand.cpp:261 configcommand.cpp:296
+#, kde-format
+msgid "Path does not exist\n"
+msgstr "Yöl mavjud emas\n"
+
+#: configcommand.cpp:266 configcommand.cpp:301
+#, kde-format
+msgid "Path is not a directory\n"
+msgstr "Yöl katalog emas\n"
+
+#: configcommand.cpp:273
+#, kde-format
+msgid "%1 is already in the list of include folders"
+msgstr "%1 allaqaçon qöşiladigan jildlar röyxatida"
+
+#: configcommand.cpp:278
+#, kde-format
+msgid "%1 is in the list of exclude folders"
+msgstr "%1 istisno qilinadigan jildlar röyxatida"
+
+#: configcommand.cpp:308
+#, kde-format
+msgid "%1 is already in the list of exclude folders"
+msgstr "%1 allaqaçon istisno qilinadigan jildlar röyxatida"
+
+#: configcommand.cpp:313
+#, kde-format
+msgid "%1 is in the list of include folders"
+msgstr "%1 qöşiladigan jildlar röyxatida"
+
+#: configcommand.cpp:331
+#, kde-format
+msgid "Exclude filter is already in the list\n"
+msgstr "Istisno filtri allaqaçon röyxatda\n"
+
+#: configcommand.cpp:349
+#, kde-format
+msgid "Exclude mimetype is already in the list\n"
+msgstr "Istisno MIME turi allaqaçon röyxatda\n"
+
+#: configcommand.cpp:377 configcommand.cpp:404
+#, kde-format
+msgid "A value must be provided\n"
+msgstr "Qiymat körsatilişi kerak\n"
+
+#: configcommand.cpp:398 configcommand.cpp:425
+#, kde-format
+msgid "Invalid value\n"
+msgstr "Yaroqsiz qiymat\n"
+
+#: indexcommand.cpp:29
+#, kde-format
+msgid "Immediately index files"
+msgstr "Fayllarni darhol indekslas"
+
+#: main.cpp:52
+#, kde-format
+msgid "balooctl"
+msgstr "balooctl"
+
+#: main.cpp:53
+#, kde-format
+msgid "Vishesh Handa"
+msgstr "Vishesh Handa"
+
+#: main.cpp:58
+#, kde-format
+msgid "The command to execute"
+msgstr "Bajariladigan buyruq"
+
+#: main.cpp:60
+#, kde-format
+msgid "Print the status of the indexer"
+msgstr "Indekslovçi holatini çop etiş"
+
+#: main.cpp:61
+#, kde-format
+msgid "Enable the file indexer"
+msgstr "Fayl indekslovçisini yoqiş"
+
+#: main.cpp:62
+#, kde-format
+msgid "Disable the file indexer"
+msgstr "Fayl indekslovçisini öçiriş"
+
+#: main.cpp:63
+#, kde-format
+msgid "Remove the index database"
+msgstr "Indeks maʼlumotlar bazasini olib taşlaş"
+
+#: main.cpp:64
+#, kde-format
+msgid "Suspend the file indexer"
+msgstr "Fayl indekslovçisini vaqtinça töxtatiş"
+
+#: main.cpp:65
+#, kde-format
+msgid "Resume the file indexer"
+msgstr "Fayl indekslovçisini davom ettiriş"
+
+#: main.cpp:66
+#, kde-format
+msgid "Check for any unindexed files and index them"
+msgstr "Indekslanmagan fayllarni tekşiriş va ularni indekslaş"
+
+#: main.cpp:67
+#, kde-format
+msgid "Index the specified files"
+msgstr "Körsatilgan fayllarni indekslaş"
+
+#: main.cpp:68
+#, kde-format
+msgid "Forget the specified files"
+msgstr "Körsatilgan fayllarni unutiş"
+
+#: main.cpp:69
+#, kde-format
+msgid "Modify the Baloo configuration"
+msgstr "Baloo moslamalarini özgartiriş"
+
+#: main.cpp:70
+#, kde-format
+msgid "Monitor the file indexer"
+msgstr "Fayl indekslovçisini kuzatiş"
+
+#: main.cpp:71
+#, kde-format
+msgid "Display the disk space used by index"
+msgstr "Indeks tomonidan band qilingan disk joyini körsatiş"
+
+#: main.cpp:72
+#, kde-format
+msgid "Display files which could not be indexed"
+msgstr "Indekslab bölmagan fayllarni körsatiş"
+
+#: main.cpp:75
+#, kde-format
+msgctxt ""
+"Format to use for status command, %1|%2|%3 are option values, %4 is a CLI "
+"command"
+msgid ""
+"Output format <%1|%2|%3>.\n"
+"The default format is \"%1\".\n"
+"Only applies to \"%4\""
+msgstr ""
+"Çiqariş formati <%1|%2|%3>.\n"
+"Standart format: \"%1\".\n"
+"Faqat \"%4\" ga qöllaniladi"
+
+#: main.cpp:81
+#, kde-format
+msgid "format"
+msgstr "format"
+
+#: monitorcommand.cpp:28
+msgctxt "File index suceeded"
+msgid "Ok"
+msgstr "OK"
+
+#: monitorcommand.cpp:29
+msgctxt "File index skipped"
+msgid "File path ignored"
+msgstr "Fayl yöli eʼtiborsiz qoldirildi"
+
+#: monitorcommand.cpp:30
+msgctxt "File index skipped"
+msgid "File type ignored"
+msgstr "Fayl turi eʼtiborsiz qoldirildi"
+
+#: monitorcommand.cpp:31
+msgctxt "File index skipped"
+msgid "File type not supported"
+msgstr "Fayl turi qöllab-quvvatlanmaydi"
+
+#: monitorcommand.cpp:32
+msgctxt "File index skipped"
+msgid "File too large"
+msgstr "Fayl juda katta"
+
+#: monitorcommand.cpp:33
+msgctxt "File index failed"
+msgid "File not found"
+msgstr "Fayl topilmadi"
+
+#: monitorcommand.cpp:34
+msgctxt "File index failed"
+msgid "Failed to extract metadata/content"
+msgstr "Metamaʼlumot/tarkibni ajratib oliş amalga oşmadi"
+
+#: monitorcommand.cpp:47
+#, kde-format
+msgctxt "Unknown index result code"
+msgid "<unknown> [%1]"
+msgstr "<nomaʼlum> [%1]"
+
+#: monitorcommand.cpp:87
+#, kde-format
+msgid "Press ctrl+c to stop monitoring\n"
+msgstr "Kuzatişni töxtatiş uçun ctrl+c tugmalarini bosing\n"
+
+#: monitorcommand.cpp:123
+#, kde-format
+msgid "Waiting for file indexer to start\n"
+msgstr "Fayl indekslovçisi işga tuşişi kutilmoqda\n"
+
+#: monitorcommand.cpp:124
+#, kde-format
+msgid "Press Ctrl+C to stop monitoring\n"
+msgstr "Kuzatişni töxtatiş uçun Ctrl+C tugmalarini bosing\n"
+
+#: monitorcommand.cpp:131
+#, kde-format
+msgid "File indexer is running\n"
+msgstr "Fayl indekslovçisi işlamoqda\n"
+
+#: monitorcommand.cpp:147 monitorcommand.cpp:155 statuscommand.cpp:307
+#, kde-format
+msgctxt "currently indexed file"
+msgid "Indexing: %1"
+msgstr "Indekslanmoqda: %1"
+
+#: monitorcommand.cpp:158
+#, kde-format
+msgctxt "index result"
+msgid ": %1\n"
+msgstr ": %1\n"
+
+#: monitorcommand.h:32
+#, kde-format
+msgid "CLI interface for monitoring Baloo"
+msgstr "Baloo ni kuzatiş uçun buyruq satri interfeysi"
+
+#: purgecommand.cpp:53
+#, kde-format
+msgid "Remove the complete DB, and restart the daemon if enabled"
+msgstr ""
+"Töliq maʼlumotlar bazasini olib taşlaş va agar yoqilgan bölsa demonni qayta "
+"işga tuşiriş"
+
+#: statuscommand.cpp:33
+#, kde-format
+msgid "Print the status of the Indexer"
+msgstr "Indekslovçi holatini çop etiş"
+
+#: statuscommand.cpp:117
+#, kde-format
+msgid "File ignored"
+msgstr "Fayl eʼtiborsiz qoldirildi"
+
+#: statuscommand.cpp:118
+#, kde-format
+msgid "Basic Indexing: Disabled"
+msgstr "Asosiy indekslaş: Öçirilgan"
+
+#: statuscommand.cpp:119 statuscommand.cpp:120
+#, kde-format
+msgid "Basic Indexing: Scheduled"
+msgstr "Asosiy indekslaş: Rejalaştirilgan"
+
+#: statuscommand.cpp:121 statuscommand.cpp:122 statuscommand.cpp:123
+#: statuscommand.cpp:124
+#, kde-format
+msgid "Basic Indexing: Done"
+msgstr "Asosiy indekslaş: Bajarildi"
+
+#: statuscommand.cpp:130 statuscommand.cpp:133
+#, kde-format
+msgid "Content Indexing: Scheduled"
+msgstr "Tarkibni indekslaş: Rejalaştirilgan"
+
+#: statuscommand.cpp:134
+#, kde-format
+msgid "Content Indexing: Failed"
+msgstr "Tarkibni indekslaş: Amalga oşmadi"
+
+#: statuscommand.cpp:135
+#, kde-format
+msgid "Content Indexing: Done"
+msgstr "Tarkibni indekslaş: Bajarildi"
+
+#: statuscommand.cpp:142 statuscommand.cpp:182 statuscommand.cpp:230
+#, kde-format
+msgid "Ignoring non-existent file %1"
+msgstr "Mavjud bölmagan %1 fayli eʼtiborsiz qoldirilmoqda"
+
+#: statuscommand.cpp:147 statuscommand.cpp:187 statuscommand.cpp:235
+#, kde-format
+msgid "Ignoring symlink/special file %1"
+msgstr "Ramziy havola/maxsus %1 fayli eʼtiborsiz qoldirilmoqda"
+
+#: statuscommand.cpp:151
+#, kde-format
+msgid "File: %1"
+msgstr "Fayl: %1"
+
+#: statuscommand.cpp:262
+#, kde-format
+msgid "Output format \"%1\" is invalid, use one of:\n"
+msgstr "\"%1\" çiqariş formati yaroqsiz, quyidagilardan birini işlating:\n"
+
+#: statuscommand.cpp:264
+#, kde-format
+msgctxt "bullet list item with output format"
+msgid "- %1\n"
+msgstr "- %1\n"
+
+#: statuscommand.cpp:271
+#, kde-format
+msgid "Baloo is currently disabled. To enable, please run %1\n"
+msgstr "Baloo hozirda öçirilgan. Yoqiş uçun %1 ni işga tuşiring\n"
+
+#: statuscommand.cpp:277
+#, kde-format
+msgid "Baloo Index could not be opened\n"
+msgstr "Baloo indeksini oçib bölmadi\n"
+
+#: statuscommand.cpp:304
+#, kde-format
+msgid "Baloo File Indexer is running\n"
+msgstr "Baloo fayl indekslovçisi işlamoqda\n"
+
+#: statuscommand.cpp:306 statuscommand.cpp:309
+#, kde-format
+msgid "Indexer state: %1"
+msgstr "Indekslovçi holati: %1"
+
+#: statuscommand.cpp:313
+#, kde-format
+msgid "Baloo File Indexer is not running\n"
+msgstr "Baloo fayl indekslovçisi işlamayapti\n"
+
+#: statuscommand.cpp:320
+#, kde-format
+msgid "Total files indexed: %1"
+msgstr "Jami indekslangan fayllar: %1"
+
+#: statuscommand.cpp:321
+#, kde-format
+msgid "Files waiting for content indexing: %1"
+msgstr "Tarkibni indekslaşni kutayotgan fayllar: %1"
+
+#: statuscommand.cpp:322
+#, kde-format
+msgid "Files failed to index: %1"
+msgstr "Indekslaş amalga oşmagan fayllar: %1"
+
+#: statuscommand.cpp:330
+#, kde-format
+msgid "Current size of index is %1"
+msgstr "Indeksning joriy ölçami: %1"
+
+#: statuscommand.cpp:332
+#, kde-format
+msgid "Index does not exist yet\n"
+msgstr "Indeks hali mavjud emas\n"

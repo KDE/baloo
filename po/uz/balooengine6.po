@@ -1,0 +1,114 @@
+# Uzbek (New Latin) translation for KDE.
+# Copyright (C) 2026 KDE Community
+# This file is distributed under the same license as the package.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: balooengine6\n"
+"Report-Msgid-Bugs-To: https://bugs.kde.org\n"
+"POT-Creation-Date: 2025-11-17 11:49+0000\n"
+"PO-Revision-Date: 2026-11-20 15:46+0500\n"
+"Last-Translator: Mirzobek Idiyev <idiyevmh@gmail.com>\n"
+"Language-Team: Uzbek <kde-i18n-doc@kde.org>\n"
+"Language: uz\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: experimental/databasesanitizer.cpp:259
+#, kde-format
+msgid "Total: %1, Inaccessible: %2"
+msgstr "Jami: %1, Kirib bölmaydigan: %2"
+
+#: experimental/databasesanitizer.cpp:263
+#, kde-format
+msgid "Total: %1, Ignored: %2, Accessible: %3, Inaccessible: %4"
+msgstr ""
+"Jami: %1, Eʼtiborsiz qoldirilgan: %2, Kiriş mumkin: %3, Kirib bölmaydigan: %4"
+
+#: experimental/databasesanitizer.cpp:318
+#, kde-format
+msgid "Found %1 matching in %2 devices"
+msgstr "%2 ta qurilmada %1 ta moslik topildi"
+
+#: experimental/databasesanitizer.cpp:339
+#, kde-format
+msgid "IgnoredSymbolicLink:"
+msgstr "EʼtiborsizQoldirilganRamziyHavola:"
+
+#: experimental/databasesanitizer.cpp:343
+#, kde-format
+msgid "Removing:"
+msgstr "Olib taşlanmoqda:"
+
+#: experimental/databasesanitizer.cpp:357
+#, kde-format
+msgctxt "numbers"
+msgid "Removed: %1, Total: %2, Ignored: %3"
+msgstr "Olib taşlandi: %1, Jami: %2, Eʼtiborsiz qoldirildi: %3"
+
+#: indexerstate.cpp:14
+#, kde-format
+msgid "Unknown"
+msgstr "Nomaʼlum"
+
+#: indexerstate.cpp:17
+#, kde-format
+msgid "Idle"
+msgstr "Kutiş rejimida"
+
+#: indexerstate.cpp:20
+#, kde-format
+msgid "Suspended"
+msgstr "Töxtatib turilgan"
+
+#: indexerstate.cpp:23
+#, kde-format
+msgid "Initial Indexing"
+msgstr "Dastlabki indekslaş"
+
+#: indexerstate.cpp:26
+#, kde-format
+msgid "Indexing new files"
+msgstr "Yangi fayllar indekslanmoqda"
+
+#: indexerstate.cpp:29
+#, kde-format
+msgid "Indexing modified files"
+msgstr "Özgartirilgan fayllar indekslanmoqda"
+
+#: indexerstate.cpp:32
+#, kde-format
+msgid "Indexing Extended Attributes"
+msgstr "Kengaytirilgan atributlar indekslanmoqda"
+
+#: indexerstate.cpp:35
+#, kde-format
+msgid "Indexing file content"
+msgstr "Fayl tarkibi indekslanmoqda"
+
+#: indexerstate.cpp:38
+#, kde-format
+msgid "Checking for unindexed files"
+msgstr "Indekslanmagan fayllar tekşirilmoqda"
+
+#: indexerstate.cpp:41
+#, kde-format
+msgid "Checking for stale index entries"
+msgstr "Eskirgan indeks yozuvlari tekşirilmoqda"
+
+#: indexerstate.cpp:44
+#, kde-format
+msgid "Idle (Powersave)"
+msgstr "Kutiş holatida (Quvvat tejaş)"
+
+#: indexerstate.cpp:47
+#, kde-format
+msgid "Not Running"
+msgstr "Işlamayapti"
+
+#: indexerstate.cpp:50
+#, kde-format
+msgid "Starting"
+msgstr "Işga tuşirilmoqda"

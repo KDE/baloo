@@ -10,7 +10,7 @@ msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: https://bugs.kde.org\n"
 "POT-Creation-Date: 2026-10-29 00:49+0000\n"
-"PO-Revision-Date: 2026-08-26 12:14+0300\n"
+"PO-Revision-Date: 2026-11-06 12:41+0200\n"
 "Last-Translator: Tommi Nieminen <translator@legisign.org>\n"
 "Language-Team: Finnish <kde-i18n-doc@kde.org>\n"
 "Language: fi\n"
@@ -409,7 +409,7 @@ msgstr "`Baloon valvonnan komentorivikäyttöliittymä"
 #: purgecommand.cpp:53
 #, kde-format
 msgid "Remove the complete DB, and restart the daemon if enabled"
-msgstr ""
+msgstr "Poista koko tietokanta ja käynnistä palvelu uudelleen, jos käytössä"
 
 #: statuscommand.cpp:33
 #, kde-format
