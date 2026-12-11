@@ -8,6 +8,8 @@
 #include "writetransaction.h"
 #include "transaction.h"
 
+#include "enginedebug.h"
+
 #include "postingdb.h"
 #include "documentdb.h"
 #include "documentiddb.h"
@@ -53,6 +55,7 @@ void WriteTransaction::addDocument(const Document& doc)
         }
 
         if (!docUrlDB.put(id, parentId, filename)) {
+            qCDebug(ENGINE) << "Failed to add" << parentId << id << filename;
             return;
         }
     }
