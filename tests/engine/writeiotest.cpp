@@ -59,10 +59,12 @@ int main(int argc, char** argv)
     }
     doc.setParentId(1);
     doc.setId(2);
+    doc.setUrl("/dummy");
 
     Baloo::Transaction tr(db, Baloo::Transaction::ReadWrite);
     tr.addDocument(doc);
-    tr.commit();
+    auto ok = tr.commit();
+    qDebug() << (ok ? "Commit OK" : "Commit failed");
 
     printIOUsage();
 
