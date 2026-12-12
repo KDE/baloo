@@ -18,13 +18,17 @@
 #include "transaction.h"
 #include "tests/file/util.h"
 
+using namespace Qt::StringLiterals;
+
 int main(int argc, char** argv)
 {
     QCoreApplication app(argc, argv);
 
     QCommandLineParser parser;
-    parser.addPositionalArgument(QStringLiteral("num"), QStringLiteral("The number of terms. Each term is of length 10"));
-    parser.addOption(QCommandLineOption(QStringList () << QStringLiteral("p") << QStringLiteral("position"), QStringLiteral("Add positional information")));
+    parser.addPositionalArgument(u"num"_s, u"The number of terms."_s);
+    parser.addOption({{u"p"_s, u"position"_s}, u"Add positional information"_s});
+    parser.addOption({{u"d"_s}, u"Number of documents"_s, u"documents"_s, u"1"_s});
+    parser.addOption({{u"s"_s}, u"Maximum transaction size (number of documents)"_s, u"size"_s, u"50000"_s});
     parser.addHelpOption();
     parser.process(app);
 
@@ -33,36 +37,53 @@ int main(int argc, char** argv)
         parser.showHelp(1);
     }
 
+    const bool addPositions = parser.isSet(u"p"_s);
+    const uint documentCount = parser.value(u"d"_s).toUInt();
+    const uint transactionSize = parser.value(u"s"_s).toUInt();
+
     QTemporaryDir tempDir;
     tempDir.setAutoRemove(false);
 
     Baloo::Database db(tempDir.path());
     db.open(Baloo::Database::CreateDatabase);
 
-    qDebug() << tempDir.path();
+    qDebug() << "DB created, path:" << tempDir.path();
     printIOUsage();
-    qDebug() << "Creating the document";
+    qDebug() << "Now creating the documents";
 
-    Baloo::Document doc;
     int size = args.first().toInt();
 
-    for (int i = 0; i < size; i++) {
-        QByteArray term = "t" + QByteArray::number(i);
-        term.truncate(3 + (i % 8));
+    Baloo::Transaction tr(db, Baloo::Transaction::ReadWrite);
 
-        if (parser.isSet(QStringLiteral("p"))) {
-            doc.addPositionTerm(term, i);
+    uint transactionCounter{0};
+    for (uint d = 0; d < documentCount; d++) {
+        Baloo::Document doc;
+        for (int i = 0; i < size; i++) {
+            QByteArray term = "t" + QByteArray::number(i);
+            term.truncate(3 + (i % 8));
+
+            if (addPositions) {
+                doc.addPositionTerm(term, i);
+            } else {
+                doc.addTerm(term);
+            }
         }
-        else {
-            doc.addTerm(term);
+        doc.setParentId(1);
+        doc.setId(d + 1);
+        doc.setUrl("/dummy" + QByteArray::number(d + 1));
+        tr.addDocument(doc);
+        if (++transactionCounter >= transactionSize) {
+            if (auto ok = tr.commit(); !ok) {
+                qDebug() << "Commit failed";
+                exit(1);
+            } else {
+                qDebug() << "Commit OK";
+            }
+            tr.reset(Baloo::Transaction::ReadWrite);
+            transactionCounter = 0;
         }
     }
-    doc.setParentId(1);
-    doc.setId(2);
-    doc.setUrl("/dummy");
 
-    Baloo::Transaction tr(db, Baloo::Transaction::ReadWrite);
-    tr.addDocument(doc);
     auto ok = tr.commit();
     qDebug() << (ok ? "Commit OK" : "Commit failed");
 
