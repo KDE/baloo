@@ -8,9 +8,10 @@
 #include "metadatamover.h"
 
 #include "database.h"
-#include "transaction.h"
 #include "document.h"
+#include "idutils.h"
 #include "termgenerator.h"
+#include "transaction.h"
 
 #include <QDir>
 #include <QSignalSpy>

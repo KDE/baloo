@@ -10,6 +10,7 @@
 #include <QFileInfo>
 
 #include "global.h"
+#include "idutils.h"
 
 #include "clearentry.h"
 

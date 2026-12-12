@@ -10,7 +10,6 @@
 
 #include "idtreedb.h"
 #include "idfilenamedb.h"
-#include "idutils.h"
 
 #include <QDebug>
 #include <QFile>
