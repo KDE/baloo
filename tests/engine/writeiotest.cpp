@@ -7,7 +7,6 @@
 
 #include <QDebug>
 #include <QTemporaryDir>
-#include <QUuid>
 #include <QFileInfo>
 #include <QDir>
 #include <QCoreApplication>
@@ -48,7 +47,8 @@ int main(int argc, char** argv)
     int size = args.first().toInt();
 
     for (int i = 0; i < size; i++) {
-        QByteArray term = QUuid::createUuid().toByteArray().mid(1, 10);
+        QByteArray term = "t" + QByteArray::number(i);
+        term.truncate(3 + (i % 8));
 
         if (parser.isSet(QStringLiteral("p"))) {
             doc.addPositionTerm(term, i);
