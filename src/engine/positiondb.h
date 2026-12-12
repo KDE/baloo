@@ -28,10 +28,16 @@ public:
 
     static MDB_dbi create(MDB_txn* txn);
     static MDB_dbi open(MDB_txn* txn);
+    // Moves the lists of the old positiondb table, one entry per term, into this table, then
+    // drops the old table. Returns true when there is nothing to convert.
+    static bool upgrade(MDB_txn *txn);
 
+    void put(const QByteArray &term, quint64 docId, const QVector<uint> &positions);
+    // Adds or replaces the entry of each document in the list; other documents keep theirs.
     void put(const QByteArray& term, const QVector<PositionInfo>& list);
+    PositionInfo get(const QByteArray &term, quint64 docId);
     QVector<PositionInfo> get(const QByteArray& term);
-    void del(const QByteArray& term);
+    void del(const QByteArray &term, quint64 docId);
 
     VectorPositionInfoIterator* iter(const QByteArray& term);
 

@@ -106,8 +106,9 @@ Database::OpenResult Database::open(OpenMode mode)
     /**
      * maximal number of allowed named databases, must match number of databases we create below
      * each additional one leads to overhead
+     * one more than those, as PositionDB::upgrade opens the old position table next to the new one
      */
-    mdb_env_set_maxdbs(env, 12);
+    mdb_env_set_maxdbs(env, 13);
 
     /**
      * size limit for database == size limit of mmap
@@ -151,6 +152,29 @@ Database::OpenResult Database::open(OpenMode mode)
         qCWarning(ENGINE) << "Database::open reader_check" << mdb_strerror(rc);
         mdb_env_close(env);
         return OpenResult::InternalError;
+    }
+
+    // An index written before positions were stored per term and document is converted in one
+    // transaction, so a conversion that does not finish leaves the index as it was.
+    if (mode != ReadOnlyDatabase) {
+        MDB_txn *txn;
+        rc = mdb_txn_begin(env, nullptr, 0, &txn);
+        if (rc) {
+            qCWarning(ENGINE) << "Database::open upgrade begin" << mdb_strerror(rc);
+            mdb_env_close(env);
+            return OpenResult::InternalError;
+        }
+        if (!PositionDB::upgrade(txn)) {
+            mdb_txn_abort(txn);
+            mdb_env_close(env);
+            return OpenResult::InternalError;
+        }
+        rc = mdb_txn_commit(txn);
+        if (rc) {
+            qCWarning(ENGINE) << "Database::open upgrade commit" << mdb_strerror(rc);
+            mdb_env_close(env);
+            return OpenResult::InternalError;
+        }
     }
 
     //

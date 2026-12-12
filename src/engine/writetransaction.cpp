@@ -302,30 +302,17 @@ void WriteTransaction::commit()
 
         PostingList list = postingDB.get(term);
 
-        bool fetchedPositionList = false;
-        QVector<PositionInfo> positionList;
-
         for (const Operation& op : operations) {
             quint64 id = op.data.docId;
 
             if (op.type == AddId) {
                 sortedIdInsert(list, id);
-
                 if (!op.data.positions.isEmpty()) {
-                    if (!fetchedPositionList) {
-                        positionList = positionDB.get(term);
-                        fetchedPositionList = true;
-                    }
-                    sortedIdInsert(positionList, op.data);
+                    positionDB.put(term, id, op.data.positions);
                 }
-            }
-            else {
+            } else {
                 sortedIdRemove(list, id);
-                if (!fetchedPositionList) {
-                    positionList = positionDB.get(term);
-                    fetchedPositionList = true;
-                }
-                sortedIdRemove(positionList, PositionInfo(id));
+                positionDB.del(term, id);
             }
         }
 
@@ -333,14 +320,6 @@ void WriteTransaction::commit()
             postingDB.put(term, list);
         } else {
             postingDB.del(term);
-        }
-
-        if (fetchedPositionList) {
-            if (!positionList.isEmpty()) {
-                positionDB.put(term, positionList);
-            } else {
-                positionDB.del(term);
-            }
         }
     }
 

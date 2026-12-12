@@ -25,6 +25,8 @@ baloo_engine_auto_tests(
     postingiteratortest
     phraseanditeratortest
 )
+# Writes an index table in the old layout with PositionCodec.
+target_link_libraries(positiondbtest KF6::BalooCodecs)
 
 add_executable(termgeneratortest_bin
     termgeneratortest.cpp

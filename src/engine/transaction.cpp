@@ -430,10 +430,13 @@ PostingIterator::Ptr Transaction::postingIterator(const MimetypeQuery &query) co
         std::vector<std::unique_ptr<VectorPositionInfoIterator>> vec;
         vec.reserve(terms.size());
         for (const auto &term : terms) {
-            auto positionInfos{positionDb.get('M' + term)};
-            positionInfos.removeIf([&deferred](const auto info) {
-                return !deferred.contains(info.docId);
-            });
+            QVector<PositionInfo> positionInfos;
+            positionInfos.reserve(deferred.size());
+            for (const auto id : std::as_const(deferred)) {
+                if (auto info = positionDb.get('M' + term, id); !info.positions.isEmpty()) {
+                    positionInfos.append(info);
+                }
+            }
             vec.push_back(std::make_unique<VectorPositionInfoIterator>(positionInfos));
         }
         deferred.clear();
