@@ -111,7 +111,7 @@ include_directories(
 # targets
 add_subdirectory(src)
 
-if (BUILD_TESTING AND BUILD_KINOTIFY)
+if (BUILD_TESTING)
    add_subdirectory(tests)
    add_subdirectory(autotests)
 endif()
