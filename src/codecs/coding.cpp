@@ -66,6 +66,40 @@ void putDifferentialVarInt32(QByteArray &temporaryStorage, QByteArray &dst, cons
     dst.append(temporaryStorage.constData(), pos);
 }
 
+// Internal routine for use by fallback path of GetVarint32Ptr
+static inline const char *getVarint32PtrFallback(const char *p, const char *limit, quint32 &value)
+{
+    quint32 result = 0;
+    for (quint32 shift = 0; shift <= 28 && p < limit; shift += 7) {
+        quint32 byte = *(reinterpret_cast<const unsigned char *>(p));
+        p++;
+        if (byte & 128) {
+            // More bytes are present
+            result |= ((byte & 127) << shift);
+        } else {
+            result |= (byte << shift);
+            value = result;
+            return p;
+        }
+    }
+    return nullptr;
+}
+
+static inline const char *getVarint32Ptr(const char *p, const char *limit, quint32 &value)
+{
+    if (p >= limit) {
+        return nullptr;
+    }
+
+    quint32 result = *(reinterpret_cast<const unsigned char *>(p));
+    if ((result & 128) == 0) {
+        value = result;
+        return p + 1;
+    }
+
+    return getVarint32PtrFallback(p, limit, value);
+}
+
 const char *getDifferentialVarInt32(const char *p, const char *limit, QVector<quint32> &values)
 {
     quint32 size = 0;
@@ -87,24 +121,6 @@ const char *getDifferentialVarInt32(const char *p, const char *limit, QVector<qu
     values.erase(it, end);
 
     return p;
-}
-
-const char *getVarint32PtrFallback(const char *p, const char *limit, quint32 &value)
-{
-    quint32 result = 0;
-    for (quint32 shift = 0; shift <= 28 && p < limit; shift += 7) {
-        quint32 byte = *(reinterpret_cast<const unsigned char*>(p));
-        p++;
-        if (byte & 128) {
-            // More bytes are present
-            result |= ((byte & 127) << shift);
-        } else {
-            result |= (byte << shift);
-            value = result;
-            return p;
-        }
-    }
-    return nullptr;
 }
 
 }

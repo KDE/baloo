@@ -42,23 +42,6 @@ inline quint64 decodeFixed64(const char* ptr)
     return result;
 }
 
-// Internal routine for use by fallback path of GetVarint32Ptr
-const char *getVarint32PtrFallback(const char *p, const char *limit, quint32 &value);
-inline const char *getVarint32Ptr(const char *p, const char *limit, quint32 &value)
-{
-    if (p >= limit) {
-        return nullptr;
-    }
-
-    quint32 result = *(reinterpret_cast<const unsigned char*>(p));
-    if ((result & 128) == 0) {
-        value = result;
-        return p + 1;
-    }
-
-    return getVarint32PtrFallback(p, limit, value);
-}
-
 }
 
 #endif
