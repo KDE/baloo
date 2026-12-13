@@ -20,7 +20,6 @@
 
 #include "andpostingiterator.h"
 #include "orpostingiterator.h"
-#include "phraseanditerator.h"
 #include "vectorpostingiterator.h"
 
 #include "idutils.h"

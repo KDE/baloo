@@ -14,6 +14,7 @@
 #include "documentdb.h"
 #include "documentiddb.h"
 #include "documenttimedb.h"
+#include "documenturldb.h"
 #include "idutils.h"
 #include "mtimedb.h"
 #include "positiondb.h"

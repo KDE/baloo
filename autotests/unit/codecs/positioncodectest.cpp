@@ -6,7 +6,6 @@
 */
 
 #include "positioncodec.h"
-#include "positioninfo.h"
 #include "termpositioninfo.h"
 
 #include <QTest>
