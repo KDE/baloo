@@ -17,9 +17,9 @@ QByteArray PositionCodec::encode(const QVector<PositionInfo>& list)
     QByteArray temporaryStorage;
 
     for (const PositionInfo& pos : list) {
-        putFixed64(&data, pos.docId);
+        putFixed64(data, pos.docId);
         putDifferentialVarInt32(temporaryStorage, data, pos.positions);
-   }
+    }
 
     return data;
 }

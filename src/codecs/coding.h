@@ -20,9 +20,9 @@ namespace Baloo {
  * ones available here you can take a look in the git baloo history
  */
 
-inline void putFixed64(QByteArray* dst, quint64 value)
+inline void putFixed64(QByteArray &dst, quint64 value)
 {
-    dst->append(reinterpret_cast<const char*>(&value), sizeof(value));
+    dst.append(reinterpret_cast<const char *>(&value), sizeof(value));
 }
 
 /*
