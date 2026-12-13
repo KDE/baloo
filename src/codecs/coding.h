@@ -32,6 +32,9 @@ inline void putFixed64(QByteArray &dst, quint64 value)
 void putDifferentialVarInt32(QByteArray &dst, const QVector<quint32> &values);
 const char *getDifferentialVarInt32(const char *input, const char *limit, QVector<quint32> &values);
 
+void putVarInt32(QByteArray &dst, quint32 value);
+const char *getVarInt32(const char *input, const char *limit, quint32 &value);
+
 inline quint64 decodeFixed64(const char* ptr)
 {
     // Load the raw bytes

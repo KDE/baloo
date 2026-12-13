@@ -45,6 +45,13 @@ static inline qsizetype putVarint32Internal(char *dst, quint32 v, qsizetype pos)
     }
 }
 
+void putVarInt32(QByteArray &dst, quint32 value)
+{
+    std::array<char, 5> tmp;
+    qsizetype pos = putVarint32Internal(tmp.data(), value, 0);
+    dst.append(tmp.data(), pos);
+}
+
 void putDifferentialVarInt32(QByteArray &dst, const QVector<quint32> &values)
 {
     auto oldSize = dst.size();
@@ -87,6 +94,11 @@ static inline const char *getVarint32Ptr(const char *p, const char *limit, quint
         }
     }
     return nullptr;
+}
+
+const char *getVarInt32(const char *p, const char *limit, quint32 &value)
+{
+    return getVarint32Ptr(p, limit, value);
 }
 
 const char *getDifferentialVarInt32(const char *p, const char *limit, QVector<quint32> &values)

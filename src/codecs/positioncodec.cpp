@@ -20,7 +20,7 @@ QByteArray PositionCodec::encode(const PositionDB::DocumentPositionInfo &list)
 
     for (const TermPositionInfo &pos : list) {
         const auto term = pos.term;
-        putFixed64(data, term.size());
+        putVarInt32(data, term.size());
         data.append(term);
         putDifferentialVarInt32(data, pos.positions);
     }
@@ -36,11 +36,14 @@ PositionDB::DocumentPositionInfo PositionCodec::decode(QByteArrayView arr)
     PositionDB::DocumentPositionInfo vec;
     vec.reserve(arr.size() / (sizeof(quint64) + 8));
     while (data < end) {
-        qsizetype size = decodeFixed64(data);
-        if (data + sizeof(quint64) + size >= end) {
+        quint32 size = 0;
+        data = getVarInt32(data, end, size);
+        if (!data) {
             return {};
         }
-        data += sizeof(quint64);
+        if (data + size >= end) {
+            return {};
+        }
         TermPositionInfo info(QByteArray{data, size}, {});
         data += size;
 
