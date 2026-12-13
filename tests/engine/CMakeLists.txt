@@ -4,6 +4,9 @@ target_link_libraries(writeiotest
 )
 ecm_mark_as_test(writeiotest)
 
+add_test(NAME writeiotest_pos COMMAND writeiotest "-p" "-s" "2" "-d 10" "20")
+add_test(NAME writeiotest_nopos COMMAND writeiotest    "-s" "2" "-d 10" "20")
+
 add_executable(memorytest memorytest.cpp)
 target_link_libraries(memorytest
     KF6::BalooEngine
