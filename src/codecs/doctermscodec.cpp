@@ -13,11 +13,13 @@ QByteArray DocTermsCodec::encode(const QVector<QByteArray>& terms)
     Q_ASSERT(!terms.isEmpty());
 
     QByteArray full;
+    // Assume average term size of 7 after compression, plus marker byte
+    full.reserve(10 + (7 + 1) * terms.size());
     full.append(terms.first());
     full.append('\0');
 
     for (int i = 1; i < terms.size(); i++) {
-        const QByteArray term = terms[i];
+        QByteArrayView term = terms[i];
         const QByteArray prevTerm = terms[i-1];
 
         if (term.startsWith(prevTerm)) {

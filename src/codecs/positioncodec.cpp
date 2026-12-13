@@ -15,6 +15,8 @@ QByteArray PositionCodec::encode(const QVector<PositionInfo>& list)
 {
     QByteArray data;
     QByteArray temporaryStorage;
+    // DocID and 16 bytes for positions on average
+    data.reserve((8 + 16) * list.size());
 
     for (const PositionInfo& pos : list) {
         putFixed64(data, pos.docId);
