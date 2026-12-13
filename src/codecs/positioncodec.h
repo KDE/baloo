@@ -9,20 +9,14 @@
 #define BALOO_POSITIONCODEC_H
 
 #include <QByteArray>
-#include <QVector>
 
 #include "positiondb.h"
 
 namespace Baloo {
 
-class PositionInfo;
-
 class PositionCodec
 {
 public:
-    static QByteArray encode(const QVector<PositionInfo>& list);
-    static QVector<PositionInfo> decode(const QByteArray& arr);
-
     static QByteArray encode(const PositionDB::DocumentPositionInfo &list);
     static PositionDB::DocumentPositionInfo decode(QByteArrayView arr);
 };

@@ -21,7 +21,6 @@
 
 #include "andpostingiterator.h"
 #include "orpostingiterator.h"
-#include "phraseanditerator.h"
 
 #include "writetransaction.h"
 #include "idutils.h"

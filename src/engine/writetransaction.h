@@ -8,11 +8,10 @@
 #ifndef BALOO_WRITETRANSACTION_H
 #define BALOO_WRITETRANSACTION_H
 
-#include "positioninfo.h"
+#include "databasedbis.h"
 #include "document.h"
 #include "documentoperations.h"
-#include "databasedbis.h"
-#include "documenturldb.h"
+
 #include <functional>
 
 namespace Baloo {
