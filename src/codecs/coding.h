@@ -26,12 +26,10 @@ inline void putFixed64(QByteArray &dst, quint64 value)
 }
 
 /*
- * temporaryStorage is used to avoid an internal allocation of a temporary
- * buffer which is needed for serialization. Since this function is normally
- * called inside a loop, the temporary buffer must not be reallocated on every
- * call.
+ * Since this function is normally called inside a loop, the destination buffer
+ * should have a sufficient reserved capacity to avoid frequent reallocation.
  */
-void putDifferentialVarInt32(QByteArray &temporaryStorage, QByteArray &dst, const QVector<quint32> &values);
+void putDifferentialVarInt32(QByteArray &dst, const QVector<quint32> &values);
 const char *getDifferentialVarInt32(const char *input, const char *limit, QVector<quint32> &values);
 
 inline quint64 decodeFixed64(const char* ptr)

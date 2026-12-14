@@ -10,7 +10,7 @@
 
 namespace Baloo {
 
-static inline void putVarint32Internal(char *dst, quint32 v, int &pos)
+static inline void putVarint32Internal(char *dst, quint32 v, qsizetype &pos)
 {
     // Operate on characters as unsigneds
     unsigned char* ptr = reinterpret_cast<unsigned char*>(dst);
@@ -45,20 +45,21 @@ static inline void putVarint32Internal(char *dst, quint32 v, int &pos)
     }
 }
 
-void putDifferentialVarInt32(QByteArray &temporaryStorage, QByteArray &dst, const QVector<quint32> &values)
+void putDifferentialVarInt32(QByteArray &dst, const QVector<quint32> &values)
 {
-    temporaryStorage.resize((values.size() + 1) * 5);  // max size, correct size will be held in pos
-    int pos = 0;
-    putVarint32Internal(temporaryStorage.data(), values.size(), pos);
+    auto oldSize = dst.size();
+    dst.resize(oldSize + (values.size() + 1) * 5); // max size, correct size will be held in pos
+    auto pos = oldSize;
+    putVarint32Internal(dst.data(), values.size(), pos);
 
     quint32 v = 0;
     const auto itEnd = values.cend();
     for (auto it = values.cbegin(); it != itEnd; ++it) {
         const quint32 n = *it;
-        putVarint32Internal(temporaryStorage.data(), n - v, pos);
+        putVarint32Internal(dst.data(), n - v, pos);
         v = n;
     }
-    dst.append(temporaryStorage.constData(), pos);
+    dst.resize(pos);
 }
 
 // Internal routine for use by fallback path of GetVarint32Ptr
