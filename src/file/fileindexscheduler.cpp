@@ -6,6 +6,8 @@
 
 #include "fileindexscheduler.h"
 
+#include "config.h"
+
 #include "baloodebug.h"
 #include "firstrunindexer.h"
 #include "newfileindexer.h"
@@ -20,6 +22,10 @@
 #include <memory>
 
 #include <QDBusConnection>
+
+#if HAVE_MALLOC_TRIM
+#include <malloc.h>
+#endif
 
 using namespace Baloo;
 
@@ -150,6 +156,9 @@ void FileIndexScheduler::scheduleIndexing()
         if (m_indexerState != LowPowerIdle) {
             m_indexerState = LowPowerIdle;
             Q_EMIT stateChanged(m_indexerState);
+#if HAVE_MALLOC_TRIM
+            malloc_trim(0);
+#endif
         }
         return;
     }
@@ -190,6 +199,9 @@ void FileIndexScheduler::scheduleIndexing()
     if (m_indexerState != Idle) {
         m_indexerState = Idle;
         Q_EMIT stateChanged(m_indexerState);
+#if HAVE_MALLOC_TRIM
+        malloc_trim(0);
+#endif
     }
 }
 

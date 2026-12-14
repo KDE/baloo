@@ -88,6 +88,9 @@ set_package_properties(Inotify PROPERTIES
     PURPOSE "Filesystem alteration notifications using inotify")
 set(BUILD_KINOTIFY ${Inotify_FOUND})
 
+include(CheckSymbolExists)
+check_symbol_exists(malloc_trim "malloc.h" HAVE_MALLOC_TRIM)
+
 configure_file(config.h.in ${CMAKE_BINARY_DIR}/config.h)
 
 include_directories(
