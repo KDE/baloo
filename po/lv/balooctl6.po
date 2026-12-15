@@ -3,13 +3,14 @@
 #
 # SPDX-FileCopyrightText: 2024, 2026 Toms Trasuns <toms.trasuns@posteo.net>
 # Māris Nartišs <maris.kde@gmail.com>, 2024.
+# SPDX-FileCopyrightText: 2026 Rihards Priedītis <rprieditis@gmail.com>
 msgid ""
 msgstr ""
 "Project-Id-Version: baloo\n"
 "Report-Msgid-Bugs-To: https://bugs.kde.org\n"
 "POT-Creation-Date: 2026-10-29 00:49+0000\n"
-"PO-Revision-Date: 2026-11-22 12:51+0200\n"
-"Last-Translator: Toms Trasuns <toms.trasuns@posteo.net>\n"
+"PO-Revision-Date: 2026-12-13 10:31+0200\n"
+"Last-Translator: Rihards Priedītis <rprieditis@gmail.com>\n"
 "Language-Team: Latvian <kde-i18n-doc@kde.org>\n"
 "Language: lv\n"
 "MIME-Version: 1.0\n"
@@ -32,7 +33,7 @@ msgstr "toms.trasuns@posteo.net"
 #: clearcommand.cpp:30
 #, kde-format
 msgid "Immediately clear entries from the index"
-msgstr "Nekavējoties notīra ierakstus indeksā"
+msgstr "Nekavējoties izņemt ierakstus no indeksa"
 
 #: configcommand.cpp:45
 #, kde-format
@@ -42,7 +43,7 @@ msgstr "Mainīt „Baloo“ konfigurāciju"
 #: configcommand.cpp:68
 #, kde-format
 msgid "The config command can be used to manipulate the Baloo Configuration\n"
-msgstr "„config“ komanda ļauj mainīt Baloo konfigurāciju\n"
+msgstr "„config“ komanda ļauj mainīt „Baloo“ konfigurāciju\n"
 
 #: configcommand.cpp:69
 #, kde-format
@@ -181,7 +182,7 @@ msgstr "Šāds ceļš neeksistē\n"
 #: configcommand.cpp:266 configcommand.cpp:301
 #, kde-format
 msgid "Path is not a directory\n"
-msgstr "Ceļš nav direktorijs\n"
+msgstr "Ceļš nav mape\n"
 
 #: configcommand.cpp:273
 #, kde-format
@@ -196,7 +197,7 @@ msgstr "„%1“ ir ignorēto mapju sarakstā"
 #: configcommand.cpp:308
 #, kde-format
 msgid "%1 is already in the list of exclude folders"
-msgstr "„%1“ ir ignorēto mapju sarakstā"
+msgstr "„%1“ jau ir ignorēto mapju sarakstā"
 
 #: configcommand.cpp:313
 #, kde-format
@@ -319,7 +320,7 @@ msgid ""
 "Only applies to \"%4\""
 msgstr ""
 "Izvades formāts <%1|%2|%3>.\n"
-"Noklusējuma formāts ir s „%1“.\n"
+"Noklusējuma formāts ir „%1“.\n"
 "Piemērojams tikai „%4“"
 
 #: main.cpp:81
@@ -408,12 +409,12 @@ msgstr "Komandrindas saskarne „Baloo“ pārraudzīšanai"
 #: purgecommand.cpp:53
 #, kde-format
 msgid "Remove the complete DB, and restart the daemon if enabled"
-msgstr "Ja ieslēgts, noņemt pabeigto DB un pārstartēt dēmonu"
+msgstr "Noņemt visu datubāzi un, ja dēmons ir ieslēgts, to pārstartēt"
 
 #: statuscommand.cpp:33
 #, kde-format
 msgid "Print the status of the Indexer"
-msgstr "Izdrukāt ekrānā Indeksētāja statusu"
+msgstr "Parādīt indeksētāja statusu"
 
 #: statuscommand.cpp:117
 #, kde-format
@@ -510,7 +511,7 @@ msgstr "Indeksēto datņu kopskaits: %1"
 #: statuscommand.cpp:321
 #, kde-format
 msgid "Files waiting for content indexing: %1"
-msgstr "Datnes gaida satura indeksēšanu: %1"
+msgstr "Datnes, kas gaida satura indeksēšanu: %1"
 
 #: statuscommand.cpp:322
 #, kde-format

@@ -2,13 +2,14 @@
 # This file is distributed under the same license as the baloo package.
 #
 # SPDX-FileCopyrightText: 2024 Toms Trasuns <toms.trasuns@posteo.net>
+# SPDX-FileCopyrightText: 2026 Rihards Priedītis <rprieditis@gmail.com>
 msgid ""
 msgstr ""
 "Project-Id-Version: baloo\n"
 "Report-Msgid-Bugs-To: https://bugs.kde.org\n"
 "POT-Creation-Date: 2026-10-14 00:41+0000\n"
-"PO-Revision-Date: 2024-01-24 19:06+0200\n"
-"Last-Translator: Toms Trasuns <toms.trasuns@posteo.net>\n"
+"PO-Revision-Date: 2026-12-13 10:31+0200\n"
+"Last-Translator: Rihards Priedītis <rprieditis@gmail.com>\n"
 "Language-Team: Latvian <kde-i18n-doc@kde.org>\n"
 "Language: lv\n"
 "MIME-Version: 1.0\n"
@@ -46,7 +47,7 @@ msgstr "(c) 2012, Vishesh Handa"
 #: main.cpp:73
 #, kde-format
 msgid "Urls, document ids or inodes of the files"
-msgstr "Saites, dokumenta id vai datņu inodes"
+msgstr "URL, dokumentu ID vai datņu inodi"
 
 #: main.cpp:75
 #, kde-format
@@ -66,7 +67,7 @@ msgstr "Ierīces ID datnēm"
 #: main.cpp:103
 #, kde-format
 msgid "Error: -i requires specifying a device (-d <deviceId>)"
-msgstr "Kļūda: -i pieprasa specifisku ierīci (-d <deviceid>)"
+msgstr "Kļūda: -i prasa norādīt ierīci (-d <deviceId>)"
 
 #: main.cpp:109
 #, kde-format
@@ -80,12 +81,12 @@ msgstr ""
 #: main.cpp:126
 #, kde-format
 msgid "The document IDs of the Baloo DB and the filesystem are different:"
-msgstr "Baloo datubāzes dokumenta ID un datņu sistēmā atšķiras:"
+msgstr "„Baloo“ datubāzes un datņu sistēmas dokumentu ID atšķiras:"
 
 #: main.cpp:145
 #, kde-format
 msgid "%1: Not a valid url or document id"
-msgstr "%1: nav derīgas url vai dokumenta id"
+msgstr "%1: nav derīgs URL vai dokumenta ID"
 
 #: main.cpp:159
 #, kde-format
@@ -105,22 +106,22 @@ msgstr "Iekšējā informācija"
 #: main.cpp:244
 #, kde-format
 msgid "File Name Terms: %1"
-msgstr "Datnes nosaukuma noteikumi: %1"
+msgstr "Datnes nosaukuma termini: %1"
 
 #: main.cpp:245
 #, kde-format
 msgid "%1 Terms: %2"
-msgstr "%1 noteikumi: %2"
+msgstr "%1 termini: %2"
 
 #: main.cpp:246
 #, kde-format
 msgid "Plain Text Terms: %1"
-msgstr "Vienkārša teksta noteikumi: %1"
+msgstr "Vienkārša teksta termini: %1"
 
 #: main.cpp:247
 #, kde-format
 msgid "Property Terms: %1"
-msgstr "Īpašības noteikumi: %1"
+msgstr "Īpašību termini: %1"
 
 #: main.cpp:250
 #, kde-format

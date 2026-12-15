@@ -2,13 +2,14 @@
 # This file is distributed under the same license as the baloo package.
 #
 # SPDX-FileCopyrightText: 2024 Toms Trasuns <toms.trasuns@posteo.net>
+# SPDX-FileCopyrightText: 2026 Rihards Priedītis <rprieditis@gmail.com>
 msgid ""
 msgstr ""
 "Project-Id-Version: baloo\n"
 "Report-Msgid-Bugs-To: https://bugs.kde.org\n"
 "POT-Creation-Date: 2025-11-17 11:49+0000\n"
-"PO-Revision-Date: 2024-01-24 18:58+0200\n"
-"Last-Translator: Toms Trasuns <toms.trasuns@posteo.net>\n"
+"PO-Revision-Date: 2026-12-13 10:31+0200\n"
+"Last-Translator: Rihards Priedītis <rprieditis@gmail.com>\n"
 "Language-Team: Latvian <kde-i18n-doc@kde.org>\n"
 "Language: lv\n"
 "MIME-Version: 1.0\n"
@@ -62,7 +63,7 @@ msgstr "Dīkstāvē"
 #: indexerstate.cpp:20
 #, kde-format
 msgid "Suspended"
-msgstr "Iesnaudināts"
+msgstr "Apturēts"
 
 #: indexerstate.cpp:23
 #, kde-format
@@ -102,7 +103,7 @@ msgstr "Pārbauda novecojušus indeksa ierakstus"
 #: indexerstate.cpp:44
 #, kde-format
 msgid "Idle (Powersave)"
-msgstr "Dīkstāvē (jaudas taupīšana)"
+msgstr "Dīkstāvē (enerģijas taupīšana)"
 
 #: indexerstate.cpp:47
 #, kde-format

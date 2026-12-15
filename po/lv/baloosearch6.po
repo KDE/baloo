@@ -2,13 +2,14 @@
 # This file is distributed under the same license as the baloo package.
 #
 # SPDX-FileCopyrightText: 2024, 2026 Toms Trasuns <toms.trasuns@posteo.net>
+# SPDX-FileCopyrightText: 2026 Rihards Priedītis <rprieditis@gmail.com>
 msgid ""
 msgstr ""
 "Project-Id-Version: baloo\n"
 "Report-Msgid-Bugs-To: https://bugs.kde.org\n"
 "POT-Creation-Date: 2026-11-06 00:45+0000\n"
-"PO-Revision-Date: 2026-11-22 12:51+0200\n"
-"Last-Translator: Toms Trasuns <toms.trasuns@posteo.net>\n"
+"PO-Revision-Date: 2026-12-13 10:31+0200\n"
+"Last-Translator: Rihards Priedītis <rprieditis@gmail.com>\n"
 "Language-Team: Latvian <kde-i18n-doc@kde.org>\n"
 "Language: lv\n"
 "MIME-Version: 1.0\n"
@@ -38,13 +39,13 @@ msgstr "<typeString>     Apraksts"
 #, kde-format
 msgctxt "'listProperties' table header"
 msgid "Metadata Property Name                 Description"
-msgstr "Metadatu īpašības nosaukums                 Apraksts"
+msgstr "Metadatu īpašības nosaukums            Apraksts"
 
 #: main.cpp:76
 #, kde-format
 msgctxt "'listProperties' table header"
 msgid "File Property Name                     Description"
-msgstr "Datnes īpašības nosaukums                     Apraksts"
+msgstr "Datnes īpašības nosaukums              Apraksts"
 
 #: main.cpp:100
 #, kde-format
@@ -98,7 +99,7 @@ msgstr "Atbilstību meklēšanas tvērums"
 #, kde-format
 msgctxt "option value name"
 msgid "searchScope"
-msgstr "meklēšanasTvērums"
+msgstr "searchScope"
 
 #: main.cpp:139
 #, kde-format
@@ -114,7 +115,7 @@ msgstr "typeString"
 #: main.cpp:142
 #, kde-format
 msgid "Show supported <searchScope> values"
-msgstr "rādīt atbalstītās <searchScope> vērtības"
+msgstr "Rādīt atbalstītās <searchScope> vērtības"
 
 #: main.cpp:144
 #, kde-format
@@ -129,7 +130,7 @@ msgstr "Rādīt vaicājumā atbalstīto īpašību nosaukumus."
 #: main.cpp:148
 #, kde-format
 msgid "Limit search to specified directory"
-msgstr "Meklēšanu ierobežot līdz noteiktai mapei"
+msgstr "Ierobežot meklēšanu ar norādīto mapi"
 
 #: main.cpp:149
 #, kde-format
@@ -164,10 +165,10 @@ msgid ""
 "baloosearch6 -t image 'width<=2000 (filename:png OR filename:jpeg OR "
 "filename:jpg)'"
 msgstr ""
-"Vaicājamā iekļaujamo vārdu saraksts.\n"
+"Vaicājuma vārdu saraksts.\n"
 "Katrs vaicājums var būt viena vērtība vai vērtība ar pievienotu īpašības "
 "nosaukumu.\n"
-"Vaicājums var būt iegulti vai grupēti iekavās.\n"
+"Vaicājumi var būt ligzdoti un grupēti iekavās.\n"
 "\n"
 "\n"
 "Piemērs:\n"
@@ -187,12 +188,12 @@ msgstr "%1 nav derīga mape"
 #: main.cpp:250
 #, kde-format
 msgid "Using canonical path '%1' for '%2'"
-msgstr "Izmantot kanonisko ceļu „%1“ priekš „%2“"
+msgstr "Izmanto kanonisko ceļu „%1“ ceļam „%2“"
 
 #: main.cpp:266
 #, kde-format
 msgid "Elapsed: %1 msecs"
-msgstr "Pagājušais laiks: %1 sek."
+msgstr "Pagājušais laiks: %1 ms"
 
 #~ msgid "query"
 #~ msgstr "vaicājums"
