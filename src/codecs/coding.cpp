@@ -10,7 +10,7 @@
 
 namespace Baloo {
 
-static inline void putVarint32Internal(char *dst, quint32 v, qsizetype &pos)
+static inline qsizetype putVarint32Internal(char *dst, quint32 v, qsizetype pos)
 {
     // Operate on characters as unsigneds
     unsigned char* ptr = reinterpret_cast<unsigned char*>(dst);
@@ -19,29 +19,29 @@ static inline void putVarint32Internal(char *dst, quint32 v, qsizetype &pos)
     static const int B = 128;
     if (v < (1<<7)) {
         ptr[0] = v;
-        pos += 1;
+        return pos + 1;
     } else if (v < (1 << 14)) {
         ptr[0] = v | B;
         ptr[1] = v >> 7;
-        pos += 2;
+        return pos + 2;
     } else if (v < (1 << 21)) {
         ptr[0] = v | B;
         ptr[1] = (v >> 7) | B;
         ptr[2] = v >> 14;
-        pos += 3;
+        return pos + 3;
     } else if (v < (1 << 28)) {
         ptr[0] = v | B;
         ptr[1] = (v >> 7) | B;
         ptr[2] = (v >> 14) | B;
         ptr[3] = v >> 21;
-        pos += 4;
+        return pos + 4;
     } else {
         ptr[0] = v | B;
         ptr[1] = (v >> 7) | B;
         ptr[2] = (v >> 14) | B;
         ptr[3] = (v >> 21) | B;
         ptr[4] = v >> 28;
-        pos += 5;
+        return pos + 5;
     }
 }
 
@@ -49,14 +49,12 @@ void putDifferentialVarInt32(QByteArray &dst, const QVector<quint32> &values)
 {
     auto oldSize = dst.size();
     dst.resize(oldSize + (values.size() + 1) * 5); // max size, correct size will be held in pos
-    auto pos = oldSize;
-    putVarint32Internal(dst.data(), values.size(), pos);
+    std::span<char> out(dst.data(), dst.size());
+    auto pos = putVarint32Internal(out.data(), values.size(), oldSize);
 
     quint32 v = 0;
-    const auto itEnd = values.cend();
-    for (auto it = values.cbegin(); it != itEnd; ++it) {
-        const quint32 n = *it;
-        putVarint32Internal(dst.data(), n - v, pos);
+    for (const quint32 n : std::span<const quint32>(values)) {
+        pos = putVarint32Internal(out.data(), n - v, pos);
         v = n;
     }
     dst.resize(pos);
