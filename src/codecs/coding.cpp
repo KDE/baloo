@@ -60,16 +60,26 @@ void putDifferentialVarInt32(QByteArray &dst, const QVector<quint32> &values)
     dst.resize(pos);
 }
 
-// Internal routine for use by fallback path of GetVarint32Ptr
-static inline const char *getVarint32PtrFallback(const char *p, const char *limit, quint32 &value)
+static inline const char *getVarint32Ptr(const char *p, const char *limit, quint32 &value)
 {
-    quint32 result = 0;
-    for (quint32 shift = 0; shift <= 28 && p < limit; shift += 7) {
+    if (p >= limit) {
+        return nullptr;
+    }
+
+    quint32 result = *(reinterpret_cast<const unsigned char *>(p));
+    p++;
+    if ((result & 0x80) == 0) {
+        value = result;
+        return p;
+    }
+    result &= 0x7f;
+
+    for (quint32 shift = 7; shift <= 28 && p < limit; shift += 7) {
         quint32 byte = *(reinterpret_cast<const unsigned char *>(p));
         p++;
-        if (byte & 128) {
+        if (byte & 0x80) {
             // More bytes are present
-            result |= ((byte & 127) << shift);
+            result |= ((byte & 0x7f) << shift);
         } else {
             result |= (byte << shift);
             value = result;
@@ -79,40 +89,26 @@ static inline const char *getVarint32PtrFallback(const char *p, const char *limi
     return nullptr;
 }
 
-static inline const char *getVarint32Ptr(const char *p, const char *limit, quint32 &value)
-{
-    if (p >= limit) {
-        return nullptr;
-    }
-
-    quint32 result = *(reinterpret_cast<const unsigned char *>(p));
-    if ((result & 128) == 0) {
-        value = result;
-        return p + 1;
-    }
-
-    return getVarint32PtrFallback(p, limit, value);
-}
-
 const char *getDifferentialVarInt32(const char *p, const char *limit, QVector<quint32> &values)
 {
     quint32 size = 0;
     p = getVarint32Ptr(p, limit, size);
     values.resize(size);
 
-    auto it = values.begin();
-    auto end = values.end();
-
     quint32 v = 0;
-    while (p && it != end) {
+
+    for (auto &it : std::span<quint32>(values)) {
         quint32 n = 0;
         p = getVarint32Ptr(p, limit, n);
 
-        *it = (n + v);
+        if (!p) {
+            values.resize(0);
+            return nullptr;
+        }
+
+        it = (n + v);
         v += n;
-        ++it;
     }
-    values.erase(it, end);
 
     return p;
 }
