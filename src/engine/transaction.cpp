@@ -699,18 +699,14 @@ void Transaction::checkFsTree()
             auto xAttrTerms = documentXattrTermsDB.get(id);
 
             // Lets reverse engineer the terms
-            QList<QByteArray> newTerms;
-            QMapIterator<QByteArray, PostingList> it(map);
-            while (it.hasNext()) {
-                it.next();
-                if (it.value().contains(id)) {
-                    newTerms << it.key();
-                }
-            }
+            auto newTerms = map.asKeyValueRange() | std::views::filter([id](const auto &entry) {
+                                return entry.second.contains(id);
+                            })
+                | std::views::keys;
 
             std::cout << "Missing filePath for " << id << std::endl;
             std::cout << "\tPostingDB Terms: ";
-            for (const QByteArray& term : std::as_const(newTerms)) {
+            for (const QByteArray &term : newTerms) {
                 std::cout << qPrintable(QString::fromUtf8(term)) << " ";
             }
             std::cout << std::endl;
@@ -784,15 +780,10 @@ void Transaction::checkPostingDbinTermsDb()
     DocumentDB documentFileNameTermsDB(m_dbis.docFilenameTermsDbi, m_txn);
     PostingDB postingDb(m_dbis.postingDbi, m_txn);
 
-    QMap<QByteArray, PostingList> map = postingDb.toTestMap();
-    QMapIterator<QByteArray, PostingList> it(map);
+    const QMap<QByteArray, PostingList> map = postingDb.toTestMap();
 
     std::cout << "DocumentTermsDB check .." << std::endl;
-    while (it.hasNext()) {
-        it.next();
-
-        const QByteArray& term = it.key();
-        const PostingList& list = it.value();
+    for (auto [term, list] : map.asKeyValueRange()) {
         for (quint64 id : list) {
             if (documentTermsDB.get(id).contains(term)) {
                 continue;

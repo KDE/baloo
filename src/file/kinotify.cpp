@@ -237,12 +237,10 @@ bool KInotify::addWatch(const QString& path, WatchEvents mode, WatchFlags flags)
 bool KInotify::removeWatch(const QString& path)
 {
     // Stop all of the iterators which contain path
-    QMutableListIterator<QString> iter(d->m_paths);
-    while (iter.hasNext()) {
-        if (iter.next().startsWith(path)) {
-            iter.remove();
-        }
-    }
+    d->m_paths.removeIf([&path](const QString &p) {
+        return p.startsWith(path);
+    });
+
     if (d->m_dirIter) {
         if (d->m_dirIter->filePath().startsWith(path)) {
             d->m_dirIter = nullptr;

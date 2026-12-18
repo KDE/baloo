@@ -296,13 +296,7 @@ void WriteTransaction::commit()
     PostingDB postingDB(m_dbis.postingDbi, m_txn);
     PositionDB positionDB(m_dbis.positionDBi, m_txn);
 
-    QHashIterator<QByteArray, QVector<Operation> > iter(m_pendingOperations);
-    while (iter.hasNext()) {
-        iter.next();
-
-        const QByteArray& term = iter.key();
-        const QVector<Operation> operations = iter.value();
-
+    for (auto [term, operations] : std::as_const(m_pendingOperations).asKeyValueRange()) {
         PostingList list = postingDB.get(term);
 
         bool fetchedPositionList = false;

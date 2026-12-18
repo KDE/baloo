@@ -161,17 +161,15 @@ void PendingFileQueue::clearRecentlyEmitted(const QTime& time)
 {
     int nextUpdate = m_trackingTime;
 
-    QMutableHashIterator<QString, QTime> it(m_recentlyEmitted);
-    while (it.hasNext()) {
-        it.next();
-
+    for (auto it = m_recentlyEmitted.begin(); it != m_recentlyEmitted.end();) {
         int msecondsSinceEmitted = it.value().msecsTo(time);
         correctDayWraparound(msecondsSinceEmitted);
         if (msecondsSinceEmitted >= m_trackingTime) {
-            it.remove();
+            it = m_recentlyEmitted.erase(it);
         } else {
             int timeLeft = m_trackingTime - msecondsSinceEmitted;
             nextUpdate = qMin(nextUpdate, timeLeft);
+            ++it;
         }
     }
 
@@ -184,21 +182,16 @@ void PendingFileQueue::clearRecentlyEmitted(const QTime& time)
 void PendingFileQueue::processPendingFiles(const QTime& currentTime)
 {
     int nextUpdate = m_maxTimeout;
-
-    QMutableHashIterator<QString, QTime> it(m_pendingFiles);
-    while (it.hasNext()) {
-        it.next();
-
+    for (auto it = m_pendingFiles.begin(); it != m_pendingFiles.end();) {
         int mSecondsLeft = currentTime.msecsTo(it.value());
         correctDayWraparound(mSecondsLeft);
         if (mSecondsLeft <= 0) {
             Q_EMIT indexModifiedFile(it.key());
             m_recentlyEmitted.insert(it.key(), currentTime);
-
-            it.remove();
-        }
-        else {
+            it = m_pendingFiles.erase(it);
+        } else {
             nextUpdate = qMin(mSecondsLeft, nextUpdate);
+            ++it;
         }
     }
 
