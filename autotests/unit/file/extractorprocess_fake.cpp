@@ -45,6 +45,7 @@ Context::Context()
 
     QObject::connect(&worker, //
                      &WorkerPipe::newDocumentIds,
+                     &worker,
                      [this](const QVector<quint64> &ids) {
                          qCInfo(BALOO) << "[TEST] Processing" << ids << "...";
                          pendingIds = ids;
@@ -53,7 +54,7 @@ Context::Context()
                          });
                      });
 
-    QObject::connect(&worker, &WorkerPipe::inputEnd, &QCoreApplication::quit);
+    QObject::connect(&worker, &WorkerPipe::inputEnd, qApp, &QCoreApplication::quit);
 }
 
 void Context::processOne()

@@ -89,7 +89,7 @@ int main(int argc, char **argv)
 
     Baloo::IdleMonitor monitor{};
     bus.registerObject(QStringLiteral("/"), &monitor, QDBusConnection::ExportScriptableProperties);
-    QObject::connect(&monitor, &Baloo::IdleMonitor::idle, [bus](bool idle) {
+    QObject::connect(&monitor, &Baloo::IdleMonitor::idle, &monitor, [bus](bool idle) {
         Baloo::dbusSignalIdleChanged(bus, idle);
     });
 

@@ -49,8 +49,8 @@ FileIndexScheduler::FileIndexScheduler(Database *db, FileIndexerConfig *config, 
     m_contentIndexer->setAutoDelete(false);
     connect(m_contentIndexer, &FileContentIndexer::done, this,
             &FileIndexScheduler::runnerFinished);
-    connect(m_contentIndexer, &FileContentIndexer::committedBatch, [this](uint time, uint batchSize) {
-            this->m_timeEstimator.handleNewBatchTime(time, batchSize);
+    connect(m_contentIndexer, &FileContentIndexer::committedBatch, this, [this](uint time, uint batchSize) {
+        this->m_timeEstimator.handleNewBatchTime(time, batchSize);
     });
     connect(&m_sessionIdleMonitor, &SessionIdleMonitor::idleChanged, m_contentIndexer, &FileContentIndexer::sessionIdle);
 

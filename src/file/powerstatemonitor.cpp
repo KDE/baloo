@@ -33,7 +33,7 @@ PowerStateMonitor::PowerStateMonitor(QObject* parent)
 
     QDBusPendingCall call = QDBusConnection::sessionBus().asyncCall(msg);
     QDBusPendingCallWatcher* watcher = new QDBusPendingCallWatcher(call, this);
-    connect(watcher, &QDBusPendingCallWatcher::finished, [&](QDBusPendingCallWatcher* watch) {
+    connect(watcher, &QDBusPendingCallWatcher::finished, this, [&](QDBusPendingCallWatcher *watch) {
         QDBusPendingReply<bool> reply = *watch;
         if (!reply.isError()) {
             bool onBattery = reply.argumentAt<0>();

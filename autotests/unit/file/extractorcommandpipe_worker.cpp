@@ -42,7 +42,7 @@ Context::Context()
     QObject::connect(&inputNotifier, &QSocketNotifier::activated,
                      &worker, &WorkerPipe::processIdData);
 
-    QObject::connect(&worker, &WorkerPipe::inputEnd, []() {
+    QObject::connect(&worker, &WorkerPipe::inputEnd, qApp, []() {
         qCInfo(BALOO) << "[TEST] Pipe closed, exiting";
         QCoreApplication::quit();
     });
@@ -50,6 +50,7 @@ Context::Context()
     QObject::connect( //
         &worker,
         &WorkerPipe::newDocumentIds,
+        &worker,
         [this](const QVector<quint64> &ids) {
             qCInfo(BALOO) << "[TEST] Processing" << ids << "...";
             pendingIds = ids;
@@ -61,6 +62,7 @@ Context::Context()
     QObject::connect( //
         &worker,
         &WorkerPipe::indexSpeed,
+        &worker,
         [this](Baloo::Private::IndexSpeed speed) {
             qCInfo(BALOO) << "[TEST] Speed changed:" << static_cast<int>(speed);
             indexFast = speed == Baloo::Private::IndexSpeed::Fast ? true : false;

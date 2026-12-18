@@ -21,16 +21,21 @@ int main(int argc, char** argv)
     QObject::connect(&inotify, &KInotify::installedWatches,
                      &app, &QCoreApplication::quit);
 
-    QObject::connect(&inotify, &KInotify::attributeChanged,
-                     [](const QString& fileUrl) { qDebug() << "AttrbuteChanged:" << fileUrl; });
-    QObject::connect(&inotify, &KInotify::created,
-                     [](const QString& fileUrl, bool isDir) { qDebug() << "Created:" << fileUrl << isDir; });
-    QObject::connect(&inotify, &KInotify::deleted,
-                     [](const QString& fileUrl, bool isDir) { qDebug() << "Deleted:" << fileUrl << isDir; });
-    QObject::connect(&inotify, &KInotify::modified,
-                     [](const QString& fileUrl) { qDebug() << "Modified:" << fileUrl; });
-    QObject::connect(&inotify, &KInotify::closedWrite,
-                     [](const QString& fileUrl) { qDebug() << "ClosedWrite:" << fileUrl; });
+    QObject::connect(&inotify, &KInotify::attributeChanged, &inotify, [](const QString &fileUrl) {
+        qDebug() << "AttrbuteChanged:" << fileUrl;
+    });
+    QObject::connect(&inotify, &KInotify::created, &inotify, [](const QString &fileUrl, bool isDir) {
+        qDebug() << "Created:" << fileUrl << isDir;
+    });
+    QObject::connect(&inotify, &KInotify::deleted, &inotify, [](const QString &fileUrl, bool isDir) {
+        qDebug() << "Deleted:" << fileUrl << isDir;
+    });
+    QObject::connect(&inotify, &KInotify::modified, &inotify, [](const QString &fileUrl) {
+        qDebug() << "Modified:" << fileUrl;
+    });
+    QObject::connect(&inotify, &KInotify::closedWrite, &inotify, [](const QString &fileUrl) {
+        qDebug() << "ClosedWrite:" << fileUrl;
+    });
 
     QElapsedTimer timer;
     timer.start();

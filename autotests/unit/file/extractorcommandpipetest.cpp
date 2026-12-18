@@ -89,6 +89,7 @@ void ExtractorCommandPipeTest::singleBatch()
     auto connection = connect( //
         &m_controller,
         &Baloo::Private::ControllerPipe::urlProcessed,
+        &m_controller,
         [&processedUrls](const QString &url, bool, Baloo::IndexResult::FileStatus) {
             processedUrls.append(url);
             // qDebug() << "fileFinished" << url;

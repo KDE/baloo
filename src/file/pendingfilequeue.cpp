@@ -34,24 +34,24 @@ PendingFileQueue::PendingFileQueue(QObject* parent)
 {
     m_cacheTimer.setInterval(10);
     m_cacheTimer.setSingleShot(true);
-    connect(&m_cacheTimer, &QTimer::timeout, [this] {
-            PendingFileQueue::processCache(QTime::currentTime());
+    connect(&m_cacheTimer, &QTimer::timeout, this, [this] {
+        PendingFileQueue::processCache(QTime::currentTime());
     });
 
     m_trackingTime = 120 * 1000;
 
     m_clearRecentlyEmittedTimer.setInterval(m_trackingTime);
     m_clearRecentlyEmittedTimer.setSingleShot(true);
-    connect(&m_clearRecentlyEmittedTimer, &QTimer::timeout, [this] {
-            PendingFileQueue::clearRecentlyEmitted(QTime::currentTime());
+    connect(&m_clearRecentlyEmittedTimer, &QTimer::timeout, this, [this] {
+        PendingFileQueue::clearRecentlyEmitted(QTime::currentTime());
     });
 
     m_minTimeout = 5 * 1000;
     m_maxTimeout = 60 * 1000;
     m_pendingFilesTimer.setInterval(m_minTimeout);
     m_pendingFilesTimer.setSingleShot(true);
-    connect(&m_pendingFilesTimer, &QTimer::timeout, [this] {
-            PendingFileQueue::processPendingFiles(QTime::currentTime());
+    connect(&m_pendingFilesTimer, &QTimer::timeout, this, [this] {
+        PendingFileQueue::processPendingFiles(QTime::currentTime());
     });
 }
 

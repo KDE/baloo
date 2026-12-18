@@ -172,6 +172,7 @@ private:
             m_notifier.setEnabled(true);
             connect(&m_notifier, //
                     &QSocketNotifier::activated,
+                    q,
                     [this](QSocketDescriptor, QSocketNotifier::Type) {
                         processEvents();
                     });
