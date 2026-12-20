@@ -60,7 +60,7 @@ void PurgeCommand::balooIsNotAvailable()
         m_stopTimer->stop();
         out << " - done\n";
     } else {
-        out << "File indexer was not running";
+        out << "File indexer was not running\n";
     }
 
     const QString path = fileIndexDbPath() + QStringLiteral("/index");
