@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: baloo\n"
 "Report-Msgid-Bugs-To: https://bugs.kde.org\n"
 "POT-Creation-Date: 2026-10-14 00:41+0000\n"
-"PO-Revision-Date: 2026-12-13 10:31+0200\n"
+"PO-Revision-Date: 2026-12-20 12:40+0200\n"
 "Last-Translator: Rihards Priedītis <rprieditis@gmail.com>\n"
 "Language-Team: Latvian <kde-i18n-doc@kde.org>\n"
 "Language: lv\n"
@@ -47,7 +47,7 @@ msgstr "(c) 2012, Vishesh Handa"
 #: main.cpp:73
 #, kde-format
 msgid "Urls, document ids or inodes of the files"
-msgstr "URL, dokumentu ID vai datņu inodi"
+msgstr "URL, dokumentu ID vai datņu i-mezgli"
 
 #: main.cpp:75
 #, kde-format
@@ -57,7 +57,7 @@ msgstr "Parādīt iekšējo informāciju"
 #: main.cpp:77
 #, kde-format
 msgid "Arguments are interpreted as inode numbers (requires -d)"
-msgstr "Argumenti tiek saprasti kā inodes numuri (jānorāda -d)"
+msgstr "Argumenti tiek saprasti kā i-mezglu numuri (jānorāda -d)"
 
 #: main.cpp:79
 #, kde-format
@@ -91,7 +91,7 @@ msgstr "%1: nav derīgs URL vai dokumenta ID"
 #: main.cpp:159
 #, kde-format
 msgid "%1: Failed to parse inode number"
-msgstr "%1: neizdevās parsēt inodes numuru"
+msgstr "%1: neizdevās parsēt i-mezgla numuru"
 
 #: main.cpp:183
 #, kde-format
