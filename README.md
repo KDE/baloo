@@ -16,6 +16,22 @@ Baloo is part of the KDE umbrella and relies on the KDE infrastructure.
 
 The recommended way of contributing patches is via KDE's [GitLab](https://invent.kde.org/frameworks/baloo) instance.
 
+### No AI written MRs, please
+
+Past experience hss shown the majority of AI written MRs are mostly an endless
+time sink, due to exhaustive MR descriptions, irrelevant details, etc. Explanations
+are often misleading, fitted to the work done, but never questioning if the
+changes are sensible at all. All this consumes a significant amount of time
+better spent on actually improving Baloo.
+
+If you are unable to write and probably understand in fulll what an LLM has written,
+please do not put this extra load onto maintainers. You are welcome to open a
+[bug report](https://bugs.kde.org/enter_bug.cgi?product=frameworks-baloo) instead.
+Please describe in your own words what is not working as expected.
+
+MRs which are clearly written by AI may be closed without further
+justification given.
+
 ## Documentation
 
 ### Users
