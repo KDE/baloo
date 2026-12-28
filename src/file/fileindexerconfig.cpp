@@ -147,7 +147,13 @@ bool FileIndexerConfig::canBeSearched(const QString& folder) const
 
 bool FileIndexerConfig::shouldBeIndexed(const QString& path) const
 {
-    QFileInfo fi(path);
+    // A path outside the indexed folders is not indexed, which the path alone tells.
+    const QFileInfo fi(path);
+    QString folder;
+    if (!folderInFolderList(path, folder) && !folderInFolderList(fi.absolutePath(), folder)) {
+        return false;
+    }
+
     if (fi.isDir()) {
         return shouldFolderBeIndexed(path);
     } else {
