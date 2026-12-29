@@ -148,9 +148,10 @@ QVector<quint64> DocumentIdDB::toTestVector() const
 
     QVector<quint64> vec;
     while (1) {
-        int rc = mdb_cursor_get(cursor, &key, &val, MDB_NEXT);
-        if (rc) {
-            qCDebug(ENGINE) << "DocumentTimeDB::toTestMap" << mdb_strerror(rc);
+        if (const int rc = mdb_cursor_get(cursor, &key, &val, MDB_NEXT); rc) {
+            if (rc != MDB_NOTFOUND) {
+                qCDebug(ENGINE) << "DocumentIdDB::toTestVector" << mdb_strerror(rc);
+            }
             break;
         }
 

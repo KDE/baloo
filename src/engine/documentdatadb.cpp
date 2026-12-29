@@ -128,9 +128,10 @@ QMap<quint64, QByteArray> DocumentDataDB::toTestMap() const
 
     QMap<quint64, QByteArray> map;
     while (1) {
-        int rc = mdb_cursor_get(cursor, &key, &val, MDB_NEXT);
-        if (rc) {
-            qCDebug(ENGINE) << "DocumentDataDB::toTestMap" << mdb_strerror(rc);
+        if (const int rc = mdb_cursor_get(cursor, &key, &val, MDB_NEXT); rc) {
+            if (rc != MDB_NOTFOUND) {
+                qCDebug(ENGINE) << "DocumentDataDB::toTestMap" << mdb_strerror(rc);
+            }
             break;
         }
 
