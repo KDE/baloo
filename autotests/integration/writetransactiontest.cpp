@@ -128,8 +128,8 @@ void WriteTransactionTest::testAddDocumentTwoDocuments()
     const QString url1(dir->path() + QStringLiteral("/file1"));
     const QString url2(dir->path() + QStringLiteral("/file2"));
 
-    Document doc1 = createDocument(url1, 5, 1, {"a", "abc", "dab"}, {"file1"}, {}, m_dirId);
-    Document doc2 = createDocument(url2, 6, 2, {"a", "abcd", "dab"}, {"file2"}, {}, m_dirId);
+    Document doc1 = createDocument(url1, 5, 1, {"a", "abc", "dab"}, {"file1"}, {"X1"}, m_dirId);
+    Document doc2 = createDocument(url2, 6, 2, {"a", "abcd", "dab"}, {"file2"}, {"X2"}, m_dirId);
 
     {
         Transaction tr(db.get(), Transaction::ReadWrite);
@@ -144,11 +144,20 @@ void WriteTransactionTest::testAddDocumentTwoDocuments()
     quint64 id2 = doc2.id();
 
     DBState state;
-    state.postingDb = {{"a", {id1, id2}}, {"abc", {id1}}, {"abcd", {id2}}, {"dab", {id1, id2}}, {"file1", {id1}}, {"file2", {id2}}};
+    state.postingDb = {
+        {"X1", {id1}},
+        {"X2", {id2}},
+        {"a", {id1, id2}},
+        {"abc", {id1}},
+        {"abcd", {id2}},
+        {"dab", {id1, id2}},
+        {"file1", {id1}},
+        {"file2", {id2}},
+    };
     state.positionDb = {};
     state.docTermsDb = {{id1, {"a", "abc", "dab"}}, {id2, {"a", "abcd", "dab"}}};
     state.docFileNameTermsDb = {{id1, {"file1"}}, {id2, {"file2"}}};
-    state.docXAttrTermsDb = {};
+    state.docXAttrTermsDb = {{id1, {"X1"}}, {id2, {"X2"}}};
     state.docTimeDb = {{id1, DocumentTimeDB::TimeInfo(5, 1)}, {id2, DocumentTimeDB::TimeInfo(6, 2)}};
     state.mtimeDb = {{5, id1}, {6, id2}};
 
@@ -276,11 +285,11 @@ void WriteTransactionTest::testTermPositions()
     const QString url2(dir->path() + QStringLiteral("/file2"));
     const QString url3(dir->path() + QStringLiteral("/file3"));
 
-    Document doc1 = createDocument(url1, 5, 1, {"a", "abc", "dab"}, {"file1"}, {}, m_dirId);
+    Document doc1 = createDocument(url1, 5, 1, {"a", "abc", "dab"}, {"file1"}, {"X1", "C1"}, m_dirId);
     quint64 id1 = doc1.id();
-    Document doc2 = createDocument(url2, 5, 2, {"a", "abcd"}, {"file2"}, {}, m_dirId);
+    Document doc2 = createDocument(url2, 5, 2, {"a", "abcd"}, {"file2"}, {"X2", "C1"}, m_dirId);
     quint64 id2 = doc2.id();
-    Document doc3 = createDocument(url3, 6, 3, {"dab"}, {"file3"}, {}, m_dirId);
+    Document doc3 = createDocument(url3, 6, 3, {"dab"}, {"file3"}, {"X3", "C1", "C2"}, m_dirId);
     quint64 id3 = doc3.id();
 
     {
@@ -292,11 +301,24 @@ void WriteTransactionTest::testTermPositions()
     }
 
     DBState state;
-    state.postingDb = {{"a", {id1, id2}}, {"abc", {id1}}, {"abcd", {id2}}, {"dab", {id1, id3}}, {"file1", {id1}}, {"file2", {id2}}, {"file3", {id3}} };
+    state.postingDb = {
+        {"C1", {id1, id2, id3}},
+        {"C2", {id3}},
+        {"X1", {id1}},
+        {"X2", {id2}},
+        {"X3", {id3}},
+        {"a", {id1, id2}},
+        {"abc", {id1}},
+        {"abcd", {id2}},
+        {"dab", {id1, id3}},
+        {"file1", {id1}},
+        {"file2", {id2}},
+        {"file3", {id3}},
+    };
     state.positionDb = {};
     state.docTermsDb = {{id1, {"a", "abc", "dab"}}, {id2, {"a", "abcd"}}, {id3, {"dab"}} };
     state.docFileNameTermsDb = {{id1, {"file1"}}, {id2, {"file2"}}, {id3, {"file3"}} };
-    state.docXAttrTermsDb = {};
+    state.docXAttrTermsDb = {{id1, {"C1", "X1"}}, {id2, {"C1", "X2"}}, {id3, {"C1", "C2", "X3"}}};
     state.docTimeDb = {{id1, DocumentTimeDB::TimeInfo(5, 1)}, {id2, DocumentTimeDB::TimeInfo(5, 2)}, {id3, DocumentTimeDB::TimeInfo(6, 3)} };
     state.mtimeDb = {{5, id1}, {5, id2}, {6, id3} };
 
@@ -320,6 +342,12 @@ void WriteTransactionTest::testTermPositions()
     for (auto pos : {11, 12}) {
         doc3.addPositionTerm("dab", pos);
     }
+    for (auto pos : {1, 3}) {
+        doc3.addXattrPositionTerm("C1", pos);
+    }
+    for (auto pos : {2, 5}) {
+        doc3.addXattrPositionTerm("C2", pos);
+    }
     state.positionDb[id1] = {
         TermPositionInfo("a", {1, 3, 6}),
         TermPositionInfo("abc", {2, 4, 5}),
@@ -327,6 +355,8 @@ void WriteTransactionTest::testTermPositions()
     };
     state.positionDb[id3] = {
         TermPositionInfo("dab", {11, 12}),
+        TermPositionInfo("C1", {1, 3}),
+        TermPositionInfo("C2", {2, 5}),
     };
 
     {
