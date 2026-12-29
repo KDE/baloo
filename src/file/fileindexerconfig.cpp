@@ -125,12 +125,10 @@ bool FileIndexerConfig::onlyBasicIndexing() const
 
 bool FileIndexerConfig::canBeSearched(const QString& folder) const
 {
-    QFileInfo fi(folder);
-    QString path = fi.absolutePath();
-    if (!fi.isDir()) {
-        return false;
-    } else if (shouldFolderBeIndexed(path)) {
-        return true;
+    const QFileInfo fi(folder);
+    const QString path = fi.absolutePath();
+    if (shouldFolderBeIndexed(path)) {
+        return fi.isDir();
     }
 
     const_cast<FileIndexerConfig*>(this)->buildFolderCache();
@@ -138,7 +136,7 @@ bool FileIndexerConfig::canBeSearched(const QString& folder) const
     // Look for included descendants
     for (const auto& entry : m_folderCache) {
         if (entry.isIncluded && entry.path.startsWith(path)) {
-            return true;
+            return fi.isDir();
         }
     }
 

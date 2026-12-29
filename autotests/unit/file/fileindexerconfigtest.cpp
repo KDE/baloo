@@ -43,6 +43,9 @@ private Q_SLOTS:
     void testShouldExcludeFilterOnFolders();
     void testShouldExcludeFilterOnFolders_data();
 
+    void testCanBeSearched();
+    void testCanBeSearched_data();
+
 private:
     std::unique_ptr<QTemporaryDir> m_mainDir;
     QString m_dirPrefix;
@@ -442,6 +445,36 @@ void FileIndexerConfigTest::testShouldExcludeFilterOnFolders()
 } // namespace Baloo
 
 using namespace Baloo::Test;
+
+void FileIndexerConfigTest::testCanBeSearched_data()
+{
+    QTest::addColumn<QString>("path");
+    QTest::addColumn<bool>("canBeSearched");
+
+    QTest::addRow("parent of indexed") << m_dirPrefix << true;
+    QTest::addRow("indexed") << m_dirPrefix + indexedRootDir << true;
+    QTest::addRow("indexed sub") << m_dirPrefix + indexedSubSubDir << true;
+    QTest::addRow("excluded with indexed sub") << m_dirPrefix + excludedSubDir << true;
+    QTest::addRow("excluded") << m_dirPrefix + excludedSubSubDir << false;
+    QTest::addRow("excluded root") << m_dirPrefix + excludedRootDir << false;
+    QTest::addRow("ignored") << m_dirPrefix + ignoredRootDir << false;
+    QTest::addRow("missing in indexed") << m_dirPrefix + indexedRootDir + u"missing/"_s << false;
+    QTest::addRow("missing in ignored") << m_dirPrefix + ignoredRootDir + u"missing/"_s << false;
+}
+
+void FileIndexerConfigTest::testCanBeSearched()
+{
+    writeIndexerConfig(QStringList{m_dirPrefix + indexedRootDir, m_dirPrefix + indexedSubDirToExcluded},
+                       QStringList{m_dirPrefix + excludedRootDir, m_dirPrefix + excludedSubDir, m_dirPrefix + excludedSubSubDir},
+                       QStringList(),
+                       false);
+
+    Baloo::FileIndexerConfig cfg;
+    QFETCH(QString, path);
+    QFETCH(bool, canBeSearched);
+
+    QCOMPARE(cfg.canBeSearched(path), canBeSearched);
+}
 
 QTEST_GUILESS_MAIN(FileIndexerConfigTest)
 
