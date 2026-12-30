@@ -226,7 +226,7 @@ msgstr "Yaroqsiz qiymat\n"
 #: indexcommand.cpp:29
 #, kde-format
 msgid "Immediately index files"
-msgstr "Fayllarni darhol indekslas"
+msgstr "Fayllarni darhol indekslaş"
 
 #: main.cpp:52
 #, kde-format
