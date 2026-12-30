@@ -24,8 +24,6 @@ private Q_SLOTS:
         dir = std::make_unique<QTemporaryDir>();
         db = std::make_unique<Database>(dir->path());
         QCOMPARE(db->open(Database::CreateDatabase), Database::OpenResult::Success);
-        m_dirId = filePathToId(QFile::encodeName(dir->path()));
-        QVERIFY(m_dirId);
     }
 
     void cleanup() {
@@ -46,14 +44,13 @@ private Q_SLOTS:
 private:
     std::unique_ptr<QTemporaryDir> dir;
     std::unique_ptr<Database> db;
-    quint64 m_dirId = 0;
 };
 
 void WriteTransactionTest::testAddDocument()
 {
     Transaction tr(db.get(), Transaction::ReadWrite);
 
-    const QString filePath(dir->path() + QStringLiteral("/file"));
+    const QString filePath(u"/file");
     QByteArray url = QFile::encodeName(filePath);
     quint64 id = 99;
 
@@ -61,7 +58,7 @@ void WriteTransactionTest::testAddDocument()
 
     Document doc;
     doc.setId(id);
-    doc.setParentId(m_dirId);
+    doc.setParentId(9999);
     doc.setUrl(url);
     doc.addTerm("a");
     doc.addTerm("ab");
@@ -94,18 +91,22 @@ void WriteTransactionTest::testAddDocument()
     QCOMPARE(actualState, state);
 }
 
-static Document createDocument(const QString& filePath, quint32 mtime, quint32 ctime, const QVector<QByteArray>& terms,
-                               const QVector<QByteArray>& fileNameTerms, const QVector<QByteArray>& xattrTerms, quint64 parentId)
+static Document createDocument(const QString &filePath,
+                               quint32 mtime,
+                               quint32 ctime,
+                               const QVector<QByteArray> &terms,
+                               const QVector<QByteArray> &fileNameTerms,
+                               const QVector<QByteArray> &xattrTerms)
 {
     Document doc;
 
     // Generate a unique file id. A monotonic counter is sufficient here.
-    static quint64 fileid = parentId;
-    fileid++;
+    static quint64 fileid = 1;
+    ++fileid;
 
     const QByteArray url = QFile::encodeName(filePath);
     doc.setId(fileid);
-    doc.setParentId(parentId);
+    doc.setParentId(9999);
     doc.setUrl(url);
 
     for (const QByteArray& term: terms) {
@@ -125,11 +126,11 @@ static Document createDocument(const QString& filePath, quint32 mtime, quint32 c
 
 void WriteTransactionTest::testAddDocumentTwoDocuments()
 {
-    const QString url1(dir->path() + QStringLiteral("/file1"));
-    const QString url2(dir->path() + QStringLiteral("/file2"));
+    const QString url1(u"/file1");
+    const QString url2(u"/file2");
 
-    Document doc1 = createDocument(url1, 5, 1, {"a", "abc", "dab"}, {"file1"}, {"X1"}, m_dirId);
-    Document doc2 = createDocument(url2, 6, 2, {"a", "abcd", "dab"}, {"file2"}, {"X2"}, m_dirId);
+    Document doc1 = createDocument(url1, 5, 1, {"a", "abc", "dab"}, {"file1"}, {"X1"});
+    Document doc2 = createDocument(url2, 6, 2, {"a", "abcd", "dab"}, {"file2"}, {"X2"});
 
     {
         Transaction tr(db.get(), Transaction::ReadWrite);
@@ -167,9 +168,9 @@ void WriteTransactionTest::testAddDocumentTwoDocuments()
 
 void WriteTransactionTest::testAddAndRemoveOneDocument()
 {
-    const QString url1(dir->path() + QStringLiteral("/file1"));
+    const QString url1(u"/file1");
 
-    Document doc1 = createDocument(url1, 5, 1, {"a", "abc", "dab"}, {"file1"}, {}, m_dirId);
+    Document doc1 = createDocument(url1, 5, 1, {"a", "abc", "dab"}, {"file1"}, {});
 
     {
         Transaction tr(db.get(), Transaction::ReadWrite);
@@ -189,10 +190,10 @@ void WriteTransactionTest::testAddAndRemoveOneDocument()
 
 void WriteTransactionTest::testAddAndReplaceOneDocument()
 {
-    const QString url1(dir->path() + QStringLiteral("/file1"));
+    const QString url1(u"/file1");
 
-    Document doc1 = createDocument(url1, 5, 1, {"a", "abc", "dab"}, {"file1"}, {}, m_dirId);
-    Document doc2 = createDocument(url1, 6, 2, {"a", "abc", "xxx"}, {"file1", "yyy"}, {}, m_dirId);
+    Document doc1 = createDocument(url1, 5, 1, {"a", "abc", "dab"}, {"file1"}, {});
+    Document doc2 = createDocument(url1, 6, 2, {"a", "abc", "xxx"}, {"file1", "yyy"}, {});
     quint64 id = doc1.id();
     doc2.setId(id);
 
@@ -236,14 +237,14 @@ void WriteTransactionTest::testAddAndReplaceOneDocument()
 
 void WriteTransactionTest::testRemoveRecursively()
 {
-    const QString path = dir->path();
-    const QString url1(path + QStringLiteral("/file1"));
-    const QString dirPath(path + QStringLiteral("/dir"));
-    const QString url2(dirPath + QStringLiteral("/file1"));
+    const QString url1(u"/file1");
+    const QString dirPath(u"/dir");
+    const QString url2(dirPath + u"/file1");
 
-    Document doc1 = createDocument(url1, 5, 1, {"a", "abc", "dab"}, {"file1"}, {}, m_dirId);
-    Document doc2 = createDocument(dirPath, 5, 1, {"a"}, {"dir"}, {}, m_dirId);
-    Document doc3 = createDocument(url2, 5, 1, {"a", "abc", "dab"}, {"file1"}, {}, doc2.id());
+    Document doc1 = createDocument(url1, 5, 1, {"a", "abc", "dab"}, {"file1"}, {});
+    Document doc2 = createDocument(dirPath, 5, 1, {"a"}, {"dir"}, {});
+    Document doc3 = createDocument(url2, 5, 1, {"a", "abc", "dab"}, {"file1"}, {});
+    doc3.setParentId(doc2.id());
 
     {
         Transaction tr(db.get(), Transaction::ReadWrite);
@@ -254,7 +255,7 @@ void WriteTransactionTest::testRemoveRecursively()
     }
     {
         Transaction tr(db.get(), Transaction::ReadWrite);
-        tr.removeRecursively(m_dirId);
+        tr.removeRecursively(0);
         tr.commit();
     }
 
@@ -265,9 +266,9 @@ void WriteTransactionTest::testRemoveRecursively()
 
 void WriteTransactionTest::testDocumentId()
 {
-    const QString url1(dir->path() + QStringLiteral("/file1"));
+    const QString url1(u"/file1");
 
-    Document doc1 = createDocument(url1, 5, 1, {"a", "abc", "dab"}, {"file1"}, {}, m_dirId);
+    Document doc1 = createDocument(url1, 5, 1, {"a", "abc", "dab"}, {"file1"}, {});
 
     {
         Transaction tr(db.get(), Transaction::ReadWrite);
@@ -281,15 +282,15 @@ void WriteTransactionTest::testDocumentId()
 
 void WriteTransactionTest::testTermPositions()
 {
-    const QString url1(dir->path() + QStringLiteral("/file1"));
-    const QString url2(dir->path() + QStringLiteral("/file2"));
-    const QString url3(dir->path() + QStringLiteral("/file3"));
+    const QString url1(u"/file1");
+    const QString url2(u"/file2");
+    const QString url3(u"/file3");
 
-    Document doc1 = createDocument(url1, 5, 1, {"a", "abc", "dab"}, {"file1"}, {"X1", "C1"}, m_dirId);
+    Document doc1 = createDocument(url1, 5, 1, {"a", "abc", "dab"}, {"file1"}, {"X1", "C1"});
     quint64 id1 = doc1.id();
-    Document doc2 = createDocument(url2, 5, 2, {"a", "abcd"}, {"file2"}, {"X2", "C1"}, m_dirId);
+    Document doc2 = createDocument(url2, 5, 2, {"a", "abcd"}, {"file2"}, {"X2", "C1"});
     quint64 id2 = doc2.id();
-    Document doc3 = createDocument(url3, 6, 3, {"dab"}, {"file3"}, {"X3", "C1", "C2"}, m_dirId);
+    Document doc3 = createDocument(url3, 6, 3, {"dab"}, {"file3"}, {"X3", "C1", "C2"});
     quint64 id3 = doc3.id();
 
     {
@@ -447,10 +448,10 @@ void WriteTransactionTest::testTermPositions()
 
 void WriteTransactionTest::testIdempotentDocumentChange()
 {
-    const QString url1(dir->path() + QStringLiteral("/file1"));
+    const QString url1(u"/file1");
 
-    Document doc1 = createDocument(url1, 5, 1, {"a", "abc", "dab"}, {"file1"}, {}, m_dirId);
-    Document doc2 = createDocument(url1, 5, 1, {"a", "abcd", "dab"}, {"file1"}, {}, m_dirId);
+    Document doc1 = createDocument(url1, 5, 1, {"a", "abc", "dab"}, {"file1"}, {});
+    Document doc2 = createDocument(url1, 5, 1, {"a", "abcd", "dab"}, {"file1"}, {});
     quint64 id = doc1.id();
     doc2.setId(doc1.id());
 
@@ -494,9 +495,9 @@ void WriteTransactionTest::testIdempotentDocumentChange()
 
 void WriteTransactionTest::testTransactionReset()
 {
-    const QString url1(dir->path() + QStringLiteral("/file1"));
+    const QString url1(u"/file1");
 
-    Document doc1 = createDocument(url1, 0, 1, {"a", "abc", "dab"}, {"file1"}, {}, m_dirId);
+    Document doc1 = createDocument(url1, 0, 1, {"a", "abc", "dab"}, {"file1"}, {});
 
     {
         Transaction tr(db.get(), Transaction::ReadWrite);
