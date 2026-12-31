@@ -8,6 +8,8 @@
 #include "idfilenamedb.h"
 #include "enginedebug.h"
 
+#include <QtEndian>
+
 using namespace Baloo;
 
 IdFilenameDB::IdFilenameDB(MDB_dbi dbi, MDB_txn* txn)
@@ -154,10 +156,10 @@ QMap<quint64, IdFilenameDB::FilePath> IdFilenameDB::toTestMap() const
             break;
         }
 
-        const quint64 id = *(static_cast<quint64*>(key.mv_data));
+        const quint64 id = qFromUnaligned<quint64>(key.mv_data);
 
         FilePath path;
-        path.parentId = static_cast<quint64*>(val.mv_data)[0];
+        path.parentId = qFromUnaligned<quint64>(val.mv_data);
         path.name = QByteArray(static_cast<char*>(val.mv_data) + 8, val.mv_size - 8);
 
         map.insert(id, path);

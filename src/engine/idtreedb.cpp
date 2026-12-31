@@ -9,6 +9,7 @@
 #include "enginedebug.h"
 #include "postingiterator.h"
 
+#include <QtEndian>
 #include <algorithm>
 
 using namespace Baloo;
@@ -171,7 +172,7 @@ QMap<quint64, QVector<quint64>> IdTreeDB::toTestMap() const
             break;
         }
 
-        const quint64 id = *(static_cast<quint64*>(key.mv_data));
+        const quint64 id = qFromUnaligned<quint64>(key.mv_data);
 
         QVector<quint64> list(val.mv_size / sizeof(quint64));
         memcpy(list.data(), val.mv_data, val.mv_size);

@@ -8,6 +8,8 @@
 #include "documenttimedb.h"
 #include "enginedebug.h"
 
+#include <QtEndian>
+
 using namespace Baloo;
 
 DocumentTimeDB::DocumentTimeDB(MDB_dbi dbi, MDB_txn* txn)
@@ -81,7 +83,7 @@ DocumentTimeDB::TimeInfo DocumentTimeDB::get(quint64 docId)
         return TimeInfo();
     }
 
-    return *(static_cast<TimeInfo*>(val.mv_data));
+    return qFromUnaligned<TimeInfo>(val.mv_data);
 }
 
 void DocumentTimeDB::del(quint64 docId)
@@ -134,8 +136,8 @@ QMap<quint64, DocumentTimeDB::TimeInfo> DocumentTimeDB::toTestMap() const
             break;
         }
 
-        const quint64 id = *(static_cast<quint64*>(key.mv_data));
-        const TimeInfo ti = *(static_cast<TimeInfo*>(val.mv_data));
+        const quint64 id = qFromUnaligned<quint64>(key.mv_data);
+        const TimeInfo ti = qFromUnaligned<TimeInfo>(val.mv_data);
         map.insert(id, ti);
     }
 

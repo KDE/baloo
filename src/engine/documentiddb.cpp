@@ -8,6 +8,8 @@
 #include "documentiddb.h"
 #include "enginedebug.h"
 
+#include <QtEndian>
+
 using namespace Baloo;
 
 DocumentIdDB::DocumentIdDB(MDB_dbi dbi, MDB_txn* txn)
@@ -118,7 +120,7 @@ QVector<quint64> DocumentIdDB::fetchItems(int size)
             break;
         }
 
-        quint64 id = *(static_cast<quint64*>(key.mv_data));
+        quint64 id = qFromUnaligned<quint64>(key.mv_data);
         vec << id;
     }
     mdb_cursor_close(cursor);
@@ -154,7 +156,7 @@ QVector<quint64> DocumentIdDB::toTestVector() const
             break;
         }
 
-        const quint64 id = *(static_cast<quint64*>(key.mv_data));
+        const quint64 id = qFromUnaligned<quint64>(key.mv_data);
         vec << id;
     }
 

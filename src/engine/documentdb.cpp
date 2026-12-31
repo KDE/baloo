@@ -9,6 +9,8 @@
 #include "doctermscodec.h"
 #include "enginedebug.h"
 
+#include <QtEndian>
+
 using namespace Baloo;
 
 DocumentDB::DocumentDB(MDB_dbi dbi, MDB_txn* txn)
@@ -157,7 +159,7 @@ QMap<quint64, QVector<QByteArray>> DocumentDB::toTestMap() const
             break;
         }
 
-        const quint64 id = *(static_cast<quint64*>(key.mv_data));
+        const quint64 id = qFromUnaligned<quint64>(key.mv_data);
         const QVector<QByteArray> vec = DocTermsCodec::decode(QByteArray(static_cast<char*>(val.mv_data), val.mv_size));
         map.insert(id, vec);
     }

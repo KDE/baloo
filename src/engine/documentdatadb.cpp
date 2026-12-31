@@ -7,6 +7,8 @@
 #include "documentdatadb.h"
 #include "enginedebug.h"
 
+#include <QtEndian>
+
 using namespace Baloo;
 
 DocumentDataDB::DocumentDataDB(MDB_dbi dbi, MDB_txn* txn)
@@ -134,7 +136,7 @@ QMap<quint64, QByteArray> DocumentDataDB::toTestMap() const
             break;
         }
 
-        const quint64 id = *(static_cast<quint64*>(key.mv_data));
+        const quint64 id = qFromUnaligned<quint64>(key.mv_data);
         const QByteArray ba(static_cast<char*>(val.mv_data), val.mv_size);
         map.insert(id, ba);
     }

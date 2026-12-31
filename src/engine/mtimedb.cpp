@@ -8,6 +8,7 @@
 #include "mtimedb.h"
 #include "enginedebug.h"
 #include "vectorpostingiterator.h"
+#include <QtEndian>
 #include <algorithm>
 
 using namespace Baloo;
@@ -90,7 +91,7 @@ QVector<quint64> MTimeDB::get(quint32 mtime)
         return values;
     }
 
-    values << *static_cast<quint64*>(val.mv_data);
+    values << qFromUnaligned<quint64>(val.mv_data);
 
     while (1) {
         rc = mdb_cursor_get(cursor, &key, &val, MDB_NEXT_DUP);
@@ -100,7 +101,7 @@ QVector<quint64> MTimeDB::get(quint32 mtime)
             }
             break;
         }
-        values << *static_cast<quint64*>(val.mv_data);
+        values << qFromUnaligned<quint64>(val.mv_data);
     }
 
     mdb_cursor_close(cursor);
@@ -154,11 +155,11 @@ PostingIterator::Ptr MTimeDB::iterRange(quint32 beginTime, quint32 endTime)
     QVector<quint64> results;
 
     while (1) {
-        quint32 time = *static_cast<quint32*>(key.mv_data);
+        quint32 time = qFromUnaligned<quint32>(key.mv_data);
         if (time > endTime) {
             break;
         }
-        results << *static_cast<quint64*>(val.mv_data);
+        results << qFromUnaligned<quint64>(val.mv_data);
 
         rc = mdb_cursor_get(cursor, &key, &val, MDB_NEXT);
         if (rc) {
@@ -195,8 +196,8 @@ QMap<quint32, quint64> MTimeDB::toTestMap() const
             break;
         }
 
-        const quint32 time = *(static_cast<quint32*>(key.mv_data));
-        const quint64 id = *(static_cast<quint64*>(val.mv_data));
+        const quint32 time = qFromUnaligned<quint32>(key.mv_data);
+        const quint64 id = qFromUnaligned<quint64>(val.mv_data);
         map.insert(time, id);
     }
 
