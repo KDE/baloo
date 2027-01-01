@@ -42,6 +42,8 @@ private Q_SLOTS:
     void testTermPositions();
     void testTermPositionsUpdate();
     void testTermPositionsUpdate_data();
+    void testTransactionAddDelete();
+    void testTransactionAddDelete_data();
     void testTransactionReset();
 private:
     std::unique_ptr<QTemporaryDir> dir;
@@ -674,6 +676,109 @@ void WriteTransactionTest::testIdempotentDocumentChange()
         DBState actualState = DBState::fromTransaction(&tr);
         QCOMPARE(actualState, state);
     }
+}
+
+void WriteTransactionTest::testTransactionAddDelete()
+{
+    // Base fixture
+    Document doc1 = createDocument(u"/file1"_s, 5, 1, {"abc"}, {}, {"X1"});
+    Document doc2 = createDocument(u"/file2"_s, 5, 2, {"abcd"}, {}, {"X2"});
+
+    const quint64 id1 = 33;
+    doc1.setId(id1);
+    const quint64 id2 = 44;
+    doc2.setId(id2);
+
+    {
+        Transaction tr(db.get(), Transaction::ReadWrite);
+        tr.addDocument(doc1);
+        tr.addDocument(doc2);
+        tr.commit();
+    }
+
+    DBState state;
+    state.postingDb = {
+        {"X1", {id1}},
+        {"X2", {id2}},
+        {"abc", {id1}},
+        {"abcd", {id2}},
+    };
+    state.docTermsDb = {{id1, {"abc"}}, {id2, {"abcd"}}};
+    state.docXAttrTermsDb = {{id1, {"X1"}}, {id2, {"X2"}}};
+    state.docTimeDb = {{id1, DocumentTimeDB::TimeInfo(5, 1)}, {id2, DocumentTimeDB::TimeInfo(5, 2)}};
+    state.mtimeDb = {{5, id1}, {5, id2}};
+
+    {
+        Transaction tr(db.get(), Transaction::ReadOnly);
+        DBState actualState = DBState::fromTransaction(&tr);
+        QCOMPARE(actualState, state);
+    }
+    // qDebug() << "Base done";
+    // End of base fixture
+
+    using Update = QMap<QByteArray, TermPositionInfo::PositionList>;
+    QFETCH(Update, update);
+    QFETCH(DocumentOperations, operations);
+
+    for (const auto [term, positions] : update.asKeyValueRange()) {
+        if (term.isLower()) {
+            for (auto pos : positions) {
+                doc1.addPositionTerm(term, pos);
+            }
+        } else {
+            for (auto pos : positions) {
+                doc1.addXattrPositionTerm(term, pos);
+            }
+        }
+    }
+    doc2.addPositionTerm("a", 1);
+    doc2.addPositionTerm("abcd", 2);
+
+    {
+        Transaction tr(db.get(), Transaction::ReadWrite);
+        tr.replaceDocument(doc1, operations);
+        tr.replaceDocument(doc2, DocumentOperation::DocumentTerms);
+        tr.removeDocument(doc1.id());
+        tr.commit();
+    }
+
+    state.postingDb = {{"X2", {id2}}, {"a", {id2}}, {"abcd", {id2}}};
+    state.docTermsDb = {{id2, {"a", "abcd"}}};
+    state.docXAttrTermsDb = {{id2, {"X2"}}};
+    state.docTimeDb = {{id2, DocumentTimeDB::TimeInfo(5, 2)}};
+    state.mtimeDb = {{5, id2}};
+    state.positionDb[id2] = {
+        TermPositionInfo("a", {1}),
+        TermPositionInfo("abcd", {2}),
+    };
+    {
+        Transaction tr(db.get(), Transaction::ReadOnly);
+        DBState actualState = DBState::fromTransaction(&tr);
+        QCOMPARE(actualState.postingDb, state.postingDb);
+        QCOMPARE(actualState.positionDb, state.positionDb);
+        QCOMPARE(actualState, state);
+    }
+}
+
+void WriteTransactionTest::testTransactionAddDelete_data()
+{
+    using Update = QMap<QByteArray, TermPositionInfo::PositionList>;
+    QTest::addColumn<Update>("update");
+    QTest::addColumn<DocumentOperations>("operations");
+
+    QTest::addRow("nothing") << Update{} << DocumentOperations{};
+
+    QTest::addRow("add docterm positions") //
+        << Update{{"a", {7, 9}}, {"abc", {8}}} //
+        << DocumentOperations{DocumentOperation::DocumentTerms};
+
+    QTest::addRow("add xattr positions") //
+        << Update{{"C1", {7, 9}}, {"C2", {8}}} //
+        << DocumentOperations{DocumentOperation::XAttrTerms};
+
+    QTest::addRow("add positions") //
+        << Update{{"a", {4}}, {"abc", {5}}, {"C1", {7, 9}}, {"C2", {8}}} //
+        << (DocumentOperation::DocumentTerms | DocumentOperation::XAttrTerms);
 }
 
 void WriteTransactionTest::testTransactionReset()
