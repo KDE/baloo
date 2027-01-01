@@ -40,6 +40,8 @@ private Q_SLOTS:
     void testRemoveRecursively();
     void testDocumentId();
     void testTermPositions();
+    void testTermPositionsUpdate();
+    void testTermPositionsUpdate_data();
     void testTransactionReset();
 private:
     std::unique_ptr<QTemporaryDir> dir;
@@ -444,6 +446,187 @@ void WriteTransactionTest::testTermPositions()
         QCOMPARE(actualState.positionDb, state.positionDb);
         QCOMPARE(actualState, state);
     }
+}
+
+void WriteTransactionTest::testTermPositionsUpdate()
+{
+    // Base fixture
+    Document doc1 = createDocument(u"/file1"_s, 5, 1, {"abc"}, {}, {});
+    Document doc2 = createDocument(u"/file2"_s, 5, 2, {"abcd"}, {}, {});
+
+    const quint64 id1 = 33;
+    doc1.setId(id1);
+    const quint64 id2 = 44;
+    doc2.setId(id2);
+
+    Document doc1_base = doc1;
+
+    doc1.addPositionTerm("a", 1);
+    doc1.addXattrPositionTerm("X1", 1);
+    doc1.addXattrPositionTerm("C1", 3);
+    doc1.addXattrPositionTerm("C2", 4);
+
+    doc2.addPositionTerm("a", 2);
+    doc2.addXattrPositionTerm("X2", 3);
+    doc2.addXattrPositionTerm("C1", 5);
+    doc2.addXattrPositionTerm("C2", 6);
+
+    {
+        Transaction tr(db.get(), Transaction::ReadWrite);
+        tr.addDocument(doc1);
+        tr.addDocument(doc2);
+        tr.commit();
+    }
+
+    DBState state;
+    state.postingDb = {
+        {"C1", {id1, id2}},
+        {"C2", {id1, id2}},
+        {"X1", {id1}},
+        {"X2", {id2}},
+        {"a", {id1, id2}},
+        {"abc", {id1}},
+        {"abcd", {id2}},
+    };
+    state.docTermsDb = {{id1, {"a", "abc"}}, {id2, {"a", "abcd"}}};
+    state.positionDb[id1] = {
+        TermPositionInfo("a", {1}),
+        TermPositionInfo("C1", {3}),
+        TermPositionInfo("C2", {4}),
+        TermPositionInfo("X1", {1}),
+    };
+    state.positionDb[id2] = {
+        TermPositionInfo("a", {2}),
+        TermPositionInfo("C1", {5}),
+        TermPositionInfo("C2", {6}),
+        TermPositionInfo("X2", {3}),
+    };
+    state.docXAttrTermsDb = {{id1, {"C1", "C2", "X1"}}, {id2, {"C1", "C2", "X2"}}};
+    state.docTimeDb = {{id1, DocumentTimeDB::TimeInfo(5, 1)}, {id2, DocumentTimeDB::TimeInfo(5, 2)}};
+    state.mtimeDb = {{5, id1}, {5, id2}};
+
+    {
+        Transaction tr(db.get(), Transaction::ReadOnly);
+        DBState actualState = DBState::fromTransaction(&tr);
+        QCOMPARE(actualState, state);
+    }
+    // qDebug() << "Base done";
+    // End of base fixture
+
+    using Update = QMap<QByteArray, TermPositionInfo::PositionList>;
+    using TermPositionInfoList = QList<TermPositionInfo>;
+    using TermPostingList = QMap<QByteArray, PostingList>;
+    using PostingTerms = QMap<quint64, QList<QByteArray>>;
+    QFETCH(Update, update);
+    QFETCH(DocumentOperations, operations);
+    QFETCH(TermPositionInfoList, expectedPositions);
+    QFETCH(TermPostingList, expectedPostings);
+    QFETCH(PostingTerms, expectedTerms);
+    QFETCH(PostingTerms, expectedXattrTerms);
+
+    doc1 = doc1_base;
+    for (const auto [term, positions] : update.asKeyValueRange()) {
+        if (term.isLower()) {
+            for (auto pos : positions) {
+                doc1.addPositionTerm(term, pos);
+            }
+        } else {
+            for (auto pos : positions) {
+                doc1.addXattrPositionTerm(term, pos);
+            }
+        }
+    }
+
+    {
+        Transaction tr(db.get(), Transaction::ReadWrite);
+        tr.replaceDocument(doc1, operations);
+        tr.commit();
+    }
+
+    state.positionDb[id1] = expectedPositions;
+    state.postingDb = expectedPostings;
+    state.docTermsDb = expectedTerms;
+    state.docXAttrTermsDb = expectedXattrTerms;
+    {
+        Transaction tr(db.get(), Transaction::ReadOnly);
+        DBState actualState = DBState::fromTransaction(&tr);
+        QCOMPARE(actualState.positionDb, state.positionDb);
+        QCOMPARE(actualState.postingDb, state.postingDb);
+        QCOMPARE(actualState, state);
+    }
+}
+
+void WriteTransactionTest::testTermPositionsUpdate_data()
+{
+    using Update = QMap<QByteArray, TermPositionInfo::PositionList>;
+    using TermPositionInfoList = QList<TermPositionInfo>;
+    using TermPostingList = QMap<QByteArray, PostingList>;
+    using PostingTerms = QMap<quint64, QList<QByteArray>>;
+    QTest::addColumn<Update>("update");
+    QTest::addColumn<DocumentOperations>("operations");
+    QTest::addColumn<TermPositionInfoList>("expectedPositions");
+    QTest::addColumn<TermPostingList>("expectedPostings");
+    QTest::addColumn<PostingTerms>("expectedTerms");
+    QTest::addColumn<PostingTerms>("expectedXattrTerms");
+
+    QTest::addRow("nothing") << Update{} //
+        << DocumentOperations{} //
+        << TermPositionInfoList{{"a", {1}}, {"C1", {3}}, {"C2", {4}}, {"X1", {1}}}
+        << TermPostingList{
+            {"C1", {33, 44}},
+            {"C2", {33, 44}},
+            {"X1", {33}},
+            {"X2", {44}},
+            {"a", {33, 44}},
+            {"abc", {33}},
+            {"abcd", {44}},
+        }
+        << PostingTerms{{33, {"a", "abc"}}, {44, {"a", "abcd"}}}
+        << PostingTerms{{33, {"C1", "C2", "X1"}}, {44, {"C1", "C2", "X2"}}};
+
+    QTest::addRow("remove docterm positions") << Update{} //
+        << DocumentOperations{DocumentOperation::DocumentTerms} //
+        << TermPositionInfoList{{"C1", {3}}, {"C2", {4}}, {"X1", {1}}}
+        << TermPostingList{
+            {"C1", {33, 44}},
+            {"C2", {33, 44}},
+            {"X1", {33}},
+            {"X2", {44}},
+            {"a", {44}},
+            {"abc", {33}},
+            {"abcd", {44}},
+        }
+        << PostingTerms{{33, {"abc"}}, {44, {"a", "abcd"}}}
+        << PostingTerms{{33, {"C1", "C2", "X1"}}, {44, {"C1", "C2", "X2"}}};
+
+    QTest::addRow("remove xattr positions") << Update{} //
+        << DocumentOperations{DocumentOperation::XAttrTerms} //
+        << TermPositionInfoList{{"a", {1}}}
+        << TermPostingList{
+            {"C1", {44}},
+            {"C2", {44}},
+            {"X2", {44}},
+            {"a", {33, 44}},
+            {"abc", {33}},
+            {"abcd", {44}},
+        }
+        << PostingTerms{{33, {"a", "abc"}}, {44, {"a", "abcd"}}}
+        << PostingTerms{{44, {"C1", "C2", "X2"}}};
+
+    QTest::addRow("update xattr positions") //
+        << Update{{"C1", {7, 9}}, {"C2", {8}}} //
+        << DocumentOperations{DocumentOperation::XAttrTerms} //
+        << TermPositionInfoList{{"a", {1}}, {"C1", {7, 9}}, {"C2", {8}}}
+        << TermPostingList{
+            {"C1", {33, 44}},
+            {"C2", {33, 44}},
+            {"X2", {44}},
+            {"a", {33, 44}},
+            {"abc", {33}},
+            {"abcd", {44}},
+        }
+        << PostingTerms{{33, {"a", "abc"}}, {44, {"a", "abcd"}}}
+        << PostingTerms{{33, {"C1", "C2"}}, {44, {"C1", "C2", "X2"}}};
 }
 
 void WriteTransactionTest::testIdempotentDocumentChange()
