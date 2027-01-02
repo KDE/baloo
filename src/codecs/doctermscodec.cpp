@@ -39,6 +39,7 @@ QVector<QByteArray> DocTermsCodec::decode(const QByteArray& full)
     Q_ASSERT(full.size());
 
     QVector<QByteArray> list;
+    list.reserve(full.size() / 4);
 
     int prevWordBoundary = 0;
     for (int i = 0; i < full.size(); i++) {
@@ -48,17 +49,17 @@ QVector<QByteArray> DocTermsCodec::decode(const QByteArray& full)
                 return list;
             }
 
-            QByteArray arr(full.constData() + prevWordBoundary, i - prevWordBoundary);
+            QByteArrayView arr(full.constData() + prevWordBoundary, i - prevWordBoundary);
 
-            list << list.last() + arr;
+            list.emplace_back(list.last() + arr);
             prevWordBoundary = i + 1;
             continue;
         }
 
         if (full[i] == '\0') {
-            QByteArray arr(full.constData() + prevWordBoundary, i - prevWordBoundary);
+            QByteArrayView arr(full.constData() + prevWordBoundary, i - prevWordBoundary);
 
-            list << arr;
+            list.emplace_back(arr);
             prevWordBoundary = i + 1;
             continue;
         }
