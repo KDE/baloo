@@ -29,6 +29,7 @@ int main(int argc, char** argv)
     parser.addOption({{u"p"_s, u"position"_s}, u"Add positional information"_s});
     parser.addOption({{u"d"_s}, u"Number of documents"_s, u"documents"_s, u"1"_s});
     parser.addOption({{u"s"_s}, u"Maximum transaction size (number of documents)"_s, u"size"_s, u"50000"_s});
+    parser.addOption({{u"r"_s}, u"Transaction size for removal (0 == skip)"_s, u"size"_s, u"0"_s});
     parser.addHelpOption();
     parser.process(app);
 
@@ -40,6 +41,7 @@ int main(int argc, char** argv)
     const bool addPositions = parser.isSet(u"p"_s);
     const uint documentCount = parser.value(u"d"_s).toUInt();
     const uint transactionSize = parser.value(u"s"_s).toUInt();
+    const uint removalSize = parser.value(u"r"_s).toUInt();
 
     QTemporaryDir tempDir;
     tempDir.setAutoRemove(false);
@@ -97,4 +99,32 @@ int main(int argc, char** argv)
 
     }
     qDebug() << "Database Size:" << dbSize / 1024 << "kb";
+
+    if (removalSize > 0) {
+        transactionCounter = 0;
+        qDebug() << "Removing the documents again";
+        tr.reset(Baloo::Transaction::ReadWrite);
+
+        for (uint d = 0; d < documentCount; d++) {
+            tr.removeDocument(d + 1);
+            if (++transactionCounter >= removalSize) {
+                if (auto ok = tr.commit(); !ok) {
+                    qDebug() << "Commit failed";
+                    exit(1);
+                } else {
+                    qDebug() << "Commit OK";
+                }
+                tr.reset(Baloo::Transaction::ReadWrite);
+                transactionCounter = 0;
+            }
+        }
+
+        if (auto ok = tr.commit(); !ok) {
+            qDebug() << "Commit failed";
+        } else {
+            qDebug() << "Commit OK";
+        }
+
+        printIOUsage();
+    }
 }
